@@ -1,0 +1,63 @@
+## Title (centered, page 1)
+TITLE: Computer Networks
+TITLE: Assignment : 1
+
+## Question / part / label
+# Question-1:
+## (a) Part title
+### Solution:
+
+## Bullet point
+- A short point
+
+## Table
+| A | B |
+|---|---|
+| 1 | 2 |
+
+## Equation (= signs line up)
+$$ S(N) = \frac{1}{s + \frac{1-s}{N}} $$
+$$ = 4.35 $$
+
+## Boxed final answer
+$$ \boxed{d = 27} $$
+
+## Math inside a sentence
+As $N \to \infty$ the speedup is $\frac{1}{s}$.
+
+## Highlighter
+The key idea is ==two-phase locking== here.
+
+## Crossed-out word
+The answer is ~~seven~~ eight.
+
+## Code (keeps indentation)
+```
+if (i < n) {
+    y[i] = a * x[i];
+}
+```
+
+## Graph, drawn for you
+```graph
+type: line
+title: Speedup vs cores
+x: Cores
+y: S(N)
+8: 2.99
+16: 3.40
+32: 3.50
+```
+
+## Flowchart, drawn for you
+```flow
+Start -> [Read input] -> {Valid?}
+{Valid?} ->|yes| [Process] -> (End)
+{Valid?} ->|no| [Read input]
+```
+
+## Your own drawing
+[[figure: star topology]]
+
+## New page
+---

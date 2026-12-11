@@ -1,0 +1,45 @@
+TITLE: Computer Networks
+TITLE: Assignment : 2
+
+# Question-1:
+## (a) Difference between TCP and UDP
+
+| Feature | TCP | UDP |
+|---|---|---|
+| Connection | Connection oriented | Connectionless |
+| Reliability | Uses acknowledgements | No acknowledgements |
+| Speed | Slower | Faster |
+| Used in | Web, email, files | Video calls, games, DNS |
+
+### Explanation:
+- TCP sets up a connection with a ==three-way handshake== before sending data.
+- UDP just sends packets, so it is faster but some packets can be lost.
+
+## (b) Transmission delay
+### Given:
+$$ L = 1500 bytes, R = 10 Mbps $$
+### Solution:
+$$ d_{trans} = \frac{L}{R} = \frac{1500 \times 8}{10 \times 10^{6}} $$
+$$ = 1.2 \times 10^{-3} s $$
+$$ \boxed{d_{trans} = 1.2 ms} $$
+
+# Question-2:
+## (a) How a packet finds its route
+```flow
+direction: LR
+[Packet arrives] -> {Destination known?}
+{Destination known?} ->|yes| [Forward] -> (Next router)
+{Destination known?} ->|no| [Send to default gateway]
+```
+
+## (b) Throughput measured in the lab
+```graph
+type: bar
+title: Throughput by connection
+x: Connection
+y: Mbps
+Wi-Fi: 42
+Ethernet: 94
+4G: 27
+```
+Ethernet gave the highest throughput because it has no wireless interference.
