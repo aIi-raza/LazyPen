@@ -1,17 +1,19 @@
+import{R,N}from"./random.js";
+import{runW}from"./glyphs.js";
+import{stroke,handLine,write}from"./pen.js";
 /* ---------- hand-drawn graphs and flowcharts ---------- */
-let HL="rgba(255,224,64,.55)";
-function handRect(x,y,w,h,lw,col){handLine(x,y,x+w,y+N()*1.5,lw,col,.6);handLine(x+w,y,x+w+N()*1.5,y+h,lw,col,.6);handLine(x+w,y+h,x,y+h+N()*1.5,lw,col,.6);handLine(x,y+h,x+N()*1.5,y,lw,col,.6)}
-function handEllipse(cx,cy,rx,ry,lw,col){const st=R()*6,pts=[];for(let i=0;i<=34;i++){const t=st+i/30*Math.PI*2,r=1+N()*.015;pts.push([cx+Math.cos(t)*rx*r,cy+Math.sin(t)*ry*r])}stroke(pts,lw,col,.9)}
-function handDiamond(cx,cy,hw,hh,lw,col){handLine(cx,cy-hh,cx+hw,cy,lw,col,.4);handLine(cx+hw,cy,cx,cy+hh,lw,col,.4);handLine(cx,cy+hh,cx-hw,cy,lw,col,.4);handLine(cx-hw,cy,cx,cy-hh,lw,col,.4)}
-function handArrow(x1,y1,x2,y2,lw,col,sz){
+export function handRect(x,y,w,h,lw,col){handLine(x,y,x+w,y+N()*1.5,lw,col,.6);handLine(x+w,y,x+w+N()*1.5,y+h,lw,col,.6);handLine(x+w,y+h,x,y+h+N()*1.5,lw,col,.6);handLine(x,y+h,x+N()*1.5,y,lw,col,.6)}
+export function handEllipse(cx,cy,rx,ry,lw,col){const st=R()*6,pts=[];for(let i=0;i<=34;i++){const t=st+i/30*Math.PI*2,r=1+N()*.015;pts.push([cx+Math.cos(t)*rx*r,cy+Math.sin(t)*ry*r])}stroke(pts,lw,col,.9)}
+export function handDiamond(cx,cy,hw,hh,lw,col){handLine(cx,cy-hh,cx+hw,cy,lw,col,.4);handLine(cx+hw,cy,cx,cy+hh,lw,col,.4);handLine(cx,cy+hh,cx-hw,cy,lw,col,.4);handLine(cx-hw,cy,cx,cy-hh,lw,col,.4)}
+export function handArrow(x1,y1,x2,y2,lw,col,sz){
   stroke([[x1,y1],[(x1+x2)/2+N()*2,(y1+y2)/2+N()*2],[x2,y2]],lw,col);
   const a=Math.atan2(y2-y1,x2-x1),L=sz*.42;
   for(const s of[-1,1]){const b=a+Math.PI+s*.42;stroke([[x2,y2],[x2+Math.cos(b)*L+N(),y2+Math.sin(b)*L+N()]],lw,col)}
 }
-const niceStep=r=>{const e=Math.pow(10,Math.floor(Math.log10(r))),f=r/e;return(f<=1.5?1:f<=3?2:f<=7?5:10)*e};
+export const niceStep=r=>{const e=Math.pow(10,Math.floor(Math.log10(r))),f=r/e;return(f<=1.5?1:f<=3?2:f<=7?5:10)*e};
 
 // ```graph  →  {type,title,x,y,series:[names],rows:[[label,v1,v2..]]}
-function parseGraph(lines){
+export function parseGraph(lines){
   const G={type:"line",title:"",x:"",y:"",series:[],rows:[]};
   for(const raw of lines){const l=raw.trim();if(!l)continue;let m;
     if(m=l.match(/^(type|title|x|y|xlabel|ylabel|series)\s*:\s*(.*)$/i)){const k=m[1].toLowerCase();
@@ -22,7 +24,7 @@ function parseGraph(lines){
   G.type=/bar/i.test(G.type)?"bar":/scatter|point/i.test(G.type)?"scatter":"line";
   return G;
 }
-function drawGraph(G,x0,y0,w,h,S,col){ // draws inside box (x0,y0,w,h); returns used height
+export function drawGraph(G,x0,y0,w,h,S,col){ // draws inside box (x0,y0,w,h); returns used height
   if(!G.rows.length)return 0;
   const ls=S*.72,padL=S*2.1,padB=S*1.9,padT=S*1.1;
   const ax=x0+padL,ay=y0+h-padB,aw=w-padL-S*1.2,ah=h-padB-padT;
@@ -54,7 +56,7 @@ function drawGraph(G,x0,y0,w,h,S,col){ // draws inside box (x0,y0,w,h); returns 
 }
 
 // ```flow  →  nodes + edges, laid out in layers
-function parseFlow(lines){
+export function parseFlow(lines){
   const nodes=new Map(),edges=[];let dir="TD";
   const SH={"[":"rect","[[":"rect","(":"round","((":"circle","{":"diamond"};
   const node=part=>{part=part.trim().replace(/;$/,"");if(!part)return null;let m,id,label,shape="rect";
@@ -78,7 +80,7 @@ function parseFlow(lines){
   }
   return{nodes:[...nodes.values()],edges,dir};
 }
-function layoutFlow(F){
+export function layoutFlow(F){
   const ids=F.nodes.map(n=>n.id),out=new Map(ids.map(i=>[i,[]])),inn=new Map(ids.map(i=>[i,[]]));
   // drop back edges (cycles) for layering
   const state=new Map(),fwd=[];
@@ -93,7 +95,7 @@ function layoutFlow(F){
     layers[l].sort((a,b)=>a.bc-b.bc)}
   return layers;
 }
-function drawFlow(F,x0,y0,availW,S,col,dryRun){ // returns {w,h}
+export function drawFlow(F,x0,y0,availW,S,col,dryRun){ // returns {w,h}
   const layers=layoutFlow(F);if(!layers.length)return{w:0,h:0};
   let fs=S*.85;
   const size=(n,fs)=>{const tw=runW(n.label,fs);const w=Math.max(fs*2.6,tw+fs*1.3),h=fs*1.75;

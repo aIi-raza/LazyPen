@@ -75,7 +75,20 @@ handwritten by you, follow your institution's rules.
 
 ## Build from source
 
-The app is one HTML file assembled from [`src/`](src): `python3 src/build.py` writes `LazyPen.html`.
+You only need this to change LazyPen itself. Install [Node.js](https://nodejs.org), then in this folder:
+
+```text
+npm install        once
+npm run dev        try changes live in the browser
+npm run build      write the finished LazyPen.html
+```
+
+Don't edit `LazyPen.html` by hand, it is rebuilt from [`src/`](src):
+
+- `src/engine/`: draws the pages (parsing, layout, pen, equations, diagrams, scan effects)
+- `src/app/`: projects, figures, preview, export, handwriting profile
+- `src/ui/`: the interface (React)
+- `src/styles/`, `src/text/`, `src/fonts/`: design, default texts, built-in fonts
 
 ## Credits
 
