@@ -13,6 +13,11 @@ export function configure(settings,text,style,marks){
   CFG={...settings,text};MARKS=marks||{};LAYOUT=mergeLayout(BASE,style);
   HL=HLS[CFG.hlColor]||HLS.yellow;const p=SIZES[CFG.pageSize]||SIZES.a4;W=p.w;H=p.h;
 }
+// Try something with other settings, then put everything back. fn must finish at once (no waiting inside).
+export function withConfig(settings,text,style,marks,fn){
+  const old=[CFG,MARKS,LAYOUT,HL,W,H];configure(settings,text,style,marks);
+  try{return fn()}finally{[CFG,MARKS,LAYOUT,HL,W,H]=old}
+}
 export let SALT={}; // per-page extra seed, set by "Redo this page"
 export const setSalt=v=>{SALT=v};
 
@@ -34,12 +39,19 @@ export const DEFAULT_LAYOUT={
 };
 export let LAYOUT=JSON.parse(JSON.stringify(DEFAULT_LAYOUT));let BASE={};
 export function mergeLayout(...layers){const out=JSON.parse(JSON.stringify(DEFAULT_LAYOUT));for(const l of layers)for(const k in l||{})if(out[k]&&typeof l[k]==="object")Object.assign(out[k],l[k]);return out}
+// Papers made from a photo: id -> {im,gap,top,bottom,left,right}, measured on a page of 1654 x 2339.
+// top and bottom are the first and last line to write on, left and right the edges of the writing.
+export const PAPERS=new Map();
+export const ownPaper=()=>{const p=val("paper")||"";return p.startsWith("own:")?PAPERS.get(p.slice(4)):null};
 export function geom(){
+  const own=ownPaper();
+  if(own){const kx=W/1654,ky=H/2339,LH=own.gap*ky,TL=own.left*kx,TR=own.right*kx;
+    return{S:Math.min(+val("size"),LH*.9),LH,snap:true,lined:true,both:true,sq:LH/2,ML:TL-35,MR:TR,TL,TR,TOP:own.top*ky-LH,BOT:own.bottom*ky+2}}
   // On lined, graph and dotted paper the printed lines set the spacing: one row of writing per line
   // (two squares on graph paper). Row k sits on the line at TOP+(k+1)*LH.
-  const snap=val("paper")!=="plain",both=val("margins")==="both",LH0=(+val("lineGap")||8)*200/25.4;
+  const paper=val("paper")||"",snap=paper!=="plain"&&!paper.startsWith("own:"),both=val("margins")==="both",LH0=(+val("lineGap")||8)*200/25.4;
   const S=snap?Math.min(+val("size"),LH0*.9):+val("size"),LH=snap?LH0:Math.round(S*(+LAYOUT.body.lineHeight||1.3));
-  return{S,LH,snap,both,sq:LH/2,ML:150,MR:W-150,TL:185,TR:both?W-180:W-120,TOP:150,BOT:H-130+(snap?1:0)};
+  return{S,LH,snap,lined:paper==="ruled",both,sq:LH/2,ML:150,MR:W-150,TL:185,TR:both?W-180:W-120,TOP:150,BOT:H-130+(snap?1:0)};
 }
 export const setLayout=l=>{BASE=l||{}};
 export const styleOf=(kind,line)=>MARKS[line]?{...LAYOUT[kind],...MARKS[line]}:LAYOUT[kind];

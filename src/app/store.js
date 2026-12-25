@@ -14,7 +14,8 @@ let state={
   profile:null,fontsVer:0,             // handwriting profile; fontsVer changes when its fonts are (re)loaded
   figVer:0,figTarget:null,             // figVer changes when a figure image changes
   tab:"content",settingsOpen:false,settingsTab:"general",
-  ask:null,fontPreview:null,
+  ask:null,fontPreview:null,papers:[],paperEdit:null,           // papers made from photos, and the one being set up (see papers.js)
+  backup:{on:false},item:null, // item: the form that is open (see items.js)
   status:"Ready.",progress:0,stats:"",pageCount:0,stale:false,
   zoom:ls.get("hs-zoom")||"fit",
   prefs:{theme:"system",preview:"balanced",auto:true,dpi:"150",q:"0.8",updates:true,panel:true,rail:false,splash:true,...prefs}, // per computer, not per project

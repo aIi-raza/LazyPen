@@ -1,6 +1,6 @@
 // Paper, lighting and scan effects on top of the ink.
 import{R,N,mulberry,reseed}from"./random.js";
-import{W,H,SALT,val,geom}from"./config.js";
+import{W,H,SALT,val,geom,ownPaper}from"./config.js";
 // noise textures are generated once and reused (they were the slowest part of each page)
 export const NOISE=new Map();
 export function lowNoise(w,h,cells,rnd,alpha){
@@ -37,14 +37,15 @@ function printPaper(o,paper,G){
 }
 // sc = output scale: ~0.5 for the on-screen preview, 0.75-1 for export
 export function finish(ink,pi,all,sc=1){
-  const mode=val("scan"),L=LOOKS[mode],paper=val("paper"),G=geom();reseed("paper"+pi+(SALT[pi]||""));
+  const mode=val("scan"),L=LOOKS[mode],paper=val("paper"),own=ownPaper(),G=geom();reseed("paper"+pi+(SALT[pi]||""));
   const mk=()=>{const c=document.createElement("canvas");c.width=Math.round(W*sc);c.height=Math.round(H*sc);return c};
   const out=mk(),o=out.getContext("2d");o.setTransform(sc,0,0,sc,0,0);
-  o.fillStyle=L?L.paper:"#ffffff";o.fillRect(0,0,W,H);
+  o.fillStyle=L?L.paper:"#ffffff";o.fillRect(0,0,W,H);if(own)o.drawImage(own.im,0,0,W,H);
   const tilt=L?N()*.35*Math.PI/180:0; // imperfect scan alignment: the printed lines and the writing turn together
   const tilted=draw=>{o.save();o.translate(W/2,H/2);o.rotate(tilt);o.translate(-W/2,-H/2);draw();o.restore()};
-  tilted(()=>printPaper(o,paper,G));
-  if(!L){o.drawImage(ink,0,0,W,H);return label(out,pi)}
+  if(!own)tilted(()=>printPaper(o,paper,G));
+  const onto=draw=>{if(own)o.globalCompositeOperation="multiply";draw();o.globalCompositeOperation="source-over"}; // the lines of a real sheet show through the ink
+  if(!L){onto(()=>o.drawImage(ink,0,0,W,H));return label(out,pi)}
   // show-through. "back": the other side of the same sheet (pages 1-2, 3-4…), mirrored, as ink seeps through.
   // "below": one-sided pages; the next sheet faintly visible underneath, not mirrored.
   const bm=showThrough(),src=bm==="back"?all[pi^1]:bm==="below"?all[pi+1]:null;
@@ -58,7 +59,7 @@ export function finish(ink,pi,all,sc=1){
   ix.globalCompositeOperation="destination-out";ix.globalAlpha=.1;ix.drawImage(lowNoise(W,H,420,R,1),0,0,W,H);
   ix.globalAlpha=.16;ix.drawImage(lowNoise(W,H,60,R,1),0,0,W,H);
   if(L.inkWarm){ix.globalCompositeOperation="source-atop";ix.globalAlpha=.18;ix.fillStyle="#3a2a10";ix.fillRect(0,0,W,H)}
-  tilted(()=>o.drawImage(inkL,0,0,W,H));
+  if(own)onto(()=>o.drawImage(inkL,0,0,W,H));else tilted(()=>o.drawImage(inkL,0,0,W,H));
   smudges(o,ink,pi,G);
   // paper grain + lighting
   o.save();o.globalCompositeOperation="multiply";
@@ -91,5 +92,5 @@ export function smudges(o,ink,pi,G){
 }
 // fast draft of a page (no scan effects) shown until the real page is ready
 export function draft(ink,pi,sc){const c=document.createElement("canvas");c.width=Math.round(W*sc);c.height=Math.round(H*sc);const x=c.getContext("2d");const L=LOOKS[val("scan")];
-  x.fillStyle=L?L.paper:"#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(ink,0,0,c.width,c.height);return label(c,pi)}
+  x.fillStyle=L?L.paper:"#fff";x.fillRect(0,0,c.width,c.height);const own=ownPaper();if(own)x.drawImage(own.im,0,0,c.width,c.height);x.drawImage(ink,0,0,c.width,c.height);return label(c,pi)}
 export const label=(c,pi)=>{c.setAttribute("role","img");c.setAttribute("aria-label",`Page ${pi+1}`);return c};

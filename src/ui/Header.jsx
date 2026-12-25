@@ -1,6 +1,7 @@
 import{useState,useEffect,useRef}from"react";
-import{useApp}from"../app/store.js";
-import{switchProject,createProject,renameProject,duplicateProject,deleteProject}from"../app/projects.js";
+import{useApp,set}from"../app/store.js";
+import{resumeBackup,canPick,isLate}from"../app/backup.js";
+import{backup,switchProject,createProject,renameProject,duplicateProject,deleteProject}from"../app/projects.js";
 import{copyPrompt}from"../app/profile.js";
 import{exportPdf,exportImages}from"../app/files.js";
 import{undoFormat,redoFormat}from"../app/format.js";
@@ -29,11 +30,17 @@ function ProjectMenu(){
     </div>}
   </div>;
 }
+function BackupHint(){ // only shows when something needs doing
+  const b=useApp(s=>s.backup),late=useApp(s=>s.ready&&!s.backup.on&&!s.backup.paused&&isLate(s));
+  if(!b.paused&&!b.error&&!late)return null;
+  return <button className="btn sm ghost" id="backupHint" onClick={b.paused||b.error?resumeBackup:canPick?()=>set({settingsOpen:true,settingsTab:"general"}):backup} title={b.error?"The backup file couldn't be written":b.paused?"The browser needs your OK again to write to your backup folder":"Your work is only in this browser. A backup keeps it safe."}><Icon name="archive"/>{b.error?"Backup failed":b.paused?"Turn backup on":"Back up"}</button>;
+}
 export default function Header(){
   const ready=useApp(s=>s.ready),dirty=useApp(s=>s.dirty),canUndo=useApp(s=>s.canUndo),canRedo=useApp(s=>s.canRedo);
   return <header className="bar">
     <ProjectMenu/>
     <span id="saved" data-s={dirty?"dirty":""}>{ready?dirty?"Unsaved changes":"Saved":""}</span>
+    <BackupHint/>
     <div className="sep"/>
     <button className="btn ghost icon" id="undo" title="Undo formatting (Ctrl+Z)" aria-label="Undo formatting" disabled={!canUndo} onClick={undoFormat}><Icon name="undo"/></button>
     <button className="btn ghost icon" id="redo" title="Redo formatting (Ctrl+Y)" aria-label="Redo formatting" disabled={!canRedo} onClick={redoFormat}><Icon name="redo"/></button>

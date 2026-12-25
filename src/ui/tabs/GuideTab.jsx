@@ -5,7 +5,7 @@ import{DEFAULT_GUIDE}from"../../app/texts.js";
 import{Icon,Spacer}from"../bits.jsx";
 const parseGuide=s=>s.split(/^## /m).map(b=>b.trim()).filter(Boolean).map(b=>{const i=b.indexOf("\n");return i<0?[b,""]:[b.slice(0,i).trim(),b.slice(i+1).replace(/\s+$/,"")]});
 const KEYS=[["A","Select everything on the page"],["B","Marker or pen"],["U","Underline"],["H","Highlight"],["Z","Undo formatting"],["Y","Redo formatting"],["S","Save project"],["P","Download PDF"],["Enter","Update preview"],[",","Settings"],["V","Paste an image into the selected figure"]];
-const MOUSE=[["Drag","Select words and lines"],["Click","Select a whole line"],["Double-click","Select one word"],["Drag from the margin","Select whole lines"],["Shift + click","Select up to there"],["Ctrl + click","Add or remove a line"]];
+const MOUSE=[["Drag","Select words and lines"],["Click","Select a whole line"],["Double-click","Type in it, or change a table, equation or chart"],["Drag from the margin","Select whole lines"],["Shift + click","Select up to there"],["Ctrl + click","Add or remove a line"]];
 export default function GuideTab(){
   const guide=useApp(s=>s.profile?.guide||DEFAULT_GUIDE),[draft,setDraft]=useState(null),editing=draft!=null;
   return <>

@@ -7,7 +7,7 @@ import{render}from"../engine/render.js";
 import{finish,draft,showThrough}from"../engine/scan.js";
 import{exporting}from"./files.js";
 import{redoPage}from"./projects.js";
-import{setHits,paint,mountSelect}from"./select.js";
+import{setHits,paint,settle,mountSelect}from"./select.js";
 export{linesOf}from"./select.js";
 
 export const frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
@@ -70,7 +70,7 @@ export async function draw(){
     else{setCanvas(pg,draft(ink,i,sc));pending.set(pg,{inks,i,key,sc})}
   });
   while(el.children.length>inks.length){io.unobserve(el.lastChild);visible.delete(el.lastChild);el.lastChild.remove()}
-  paint();
+  paint();settle();
   drawing=false;set({pageCount:inks.length,progress:60,status:pending.size?"Finishing visible pages…":"Ready."});showStats();
   kick();
 }

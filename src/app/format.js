@@ -26,7 +26,7 @@ export function remember(key){
   lastKey=key;lastAt=now;
 }
 export function forgetPast(){if(past.length||next.length){past=[];next=[];lastKey="";set(flags())}}
-function travel(from,to){const p=from.pop();if(!p)return;to.push(shot());lastKey="";if(p.text!==get().text)swapText(p.text);const{settings,style,marks}=p;set({settings,style,marks,...flags()});changed(true)}
+function travel(from,to){const p=from.pop();if(!p)return;to.push(shot());lastKey="";if(p.text!==get().text){swapText(p.text);set({sel:null})}const{settings,style,marks}=p;set({settings,style,marks,...flags()});changed(true)}
 export const undoFormat=()=>travel(past,next),redoFormat=()=>travel(next,past);
 
 /* ---------- reading ---------- */

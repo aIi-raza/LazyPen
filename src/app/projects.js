@@ -1,5 +1,7 @@
 // Projects: open, edit, save. Every change goes through changed(), which saves and redraws a moment later.
-import{get,set,ls,ask,say}from"./store.js";
+import{get,set,ls,ask,say,setPref}from"./store.js";
+import{addPapers,clearPapers}from"./papers.js";
+import{backupSoon}from"./backup.js";
 import DB from"./db.js";
 import{DEFAULTS,SETTINGS,SALT,setSalt}from"../engine/config.js";
 import{seed,setSeed}from"../engine/random.js";
@@ -24,6 +26,11 @@ function syncMarks(){
   const moved=moveMarks(marks,markText,text,lostMarks);markText=text;set({marks:moved,sel:null});forgetPast();
 }
 export const swapText=text=>{markText=text;set({text})}; // a change that keeps line numbers, so formatting stays put
+// a change made on the page or in a form; formatting moves along and Undo takes it back
+export function editText(text){
+  if(text===get().text)return;remember("edit"+Date.now()+Math.random());
+  const marks=moveMarks(get().marks,markText,text,lostMarks);swapText(text);set({marks});changed(true);
+}
 export function changed(now){syncMarks();syncFigs();if(!get().dirty)set({dirty:true});clearTimeout(saveT);saveT=setTimeout(saveNow,900);later(now===true)}
 export function setText(text){set({text});changed()}
 export function setSetting(k,v){remember("set "+k);set({settings:{...get().settings,[k]:v}});changed()}
@@ -41,6 +48,7 @@ export async function saveNow(){
   const p=snapshot(),{projects}=get();
   set({project:p,projects:projects.some(x=>x.id===p.id)?projects.map(x=>x.id===p.id?p:x):[...projects,p],dirty:false});
   if(!await DB.put(p)){set({dirty:true});say("Couldn't save. The disk or browser storage may be full. Back up your projects in Settings.")}
+  else backupSoon();
 }
 let opening=0;
 export async function openProject(p){
@@ -72,22 +80,32 @@ export async function deleteProject(){
 }
 
 /* ---------- backup ---------- */
+export const today=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,"0")).join("-")};
+export const bundle=async()=>JSON.stringify({app:"LazyPen",version:4,projects:await DB.all(),profile:get().profile,papers:get().papers});
+export const goodProjects=data=>(Array.isArray(data?.projects)?data.projects:[]).filter(p=>p&&p.id&&typeof p.text==="string");
+// bring in what is in a backup but not here; nothing here changes
+export async function bringIn(data){
+  const have=new Set((await DB.all()).map(p=>p.id)),list=goodProjects(data).filter(p=>!have.has(p.id));
+  for(const p of list)await DB.put(p);await addPapers(data.papers);
+  if(validProfile(data.profile)&&!get().profile.fonts?.length)await applyProfile(data.profile,{redraw:false});
+  set({projects:await DB.all()});if(list.length)await openProject(newest(list));return list.length;
+}
 export async function backup(){
   await saveNow();const all=await DB.all();
-  await saveFile(new Blob([JSON.stringify({app:"LazyPen",version:4,projects:all,profile:get().profile})],{type:"application/json"}),`LazyPen-backup-${new Date().toISOString().slice(0,10)}.json`);
+  await saveFile(new Blob([await bundle()],{type:"application/json"}),`LazyPen-backup-${today()}.json`);setPref("backupAt",Date.now());
   say(`Backed up ${all.length} project${all.length>1?"s":""} and your profile.`);
 }
 export async function restore(file){
   if(!file)return;
-  try{const data=JSON.parse(await file.text()),list=(data.projects||[]).filter(p=>p&&p.id&&typeof p.text==="string");if(!list.length)throw new Error("no projects");
+  try{const data=JSON.parse(await file.text()),list=goodProjects(data);if(!list.length)throw new Error("no projects");
     await saveNow();
-    for(const p of list)await DB.put(p);if(validProfile(data.profile))await applyProfile(data.profile,{redraw:false});
+    for(const p of list)await DB.put(p);await addPapers(data.papers);if(validProfile(data.profile))await applyProfile(data.profile,{redraw:false});
     set({projects:await DB.all(),settingsOpen:false});await openProject(list[0]);say(`Restored ${list.length} project${list.length>1?"s":""}.`);
   }catch(e){console.error(e);say("That file isn't a LazyPen backup.")}
 }
 export async function wipe(){
   if(!await ask("Delete all LazyPen data?",null,"Every project, figure, setting and your profile on this computer will be removed. Back up first if unsure."))return;
-  clearTimeout(saveT);for(const p of await DB.all())await DB.del(p.id);
+  clearTimeout(saveT);for(const p of await DB.all())await DB.del(p.id);await clearPapers();
   await applyProfile(freshProfile(),{redraw:false});set({projects:[],project:null,settingsOpen:false});await addAndOpen(newProject("Assignment 1",SAMPLE));
 }
 

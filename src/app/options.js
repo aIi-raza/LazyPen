@@ -24,7 +24,7 @@ export function cleanSettings(s){
     if(k==="bleed"&&typeof v==="boolean")v=v?"back":"off"; // older projects
     if(typeof DEFAULTS[k]==="boolean"){out[k]=!!v;continue}
     v=String(v);
-    if(OPTIONS[k]&&!(/Ink$/.test(k)&&/^#[0-9a-f]{6}$/i.test(v))&&!OPTIONS[k].some(o=>o[0]===v))continue;
+    if(OPTIONS[k]&&!(/Ink$/.test(k)&&/^#[0-9a-f]{6}$/i.test(v))&&!OPTIONS[k].some(o=>o[0]===v)&&!(k==="paper"&&/^own:\w+$/.test(v)))continue;
     if(RANGES[k]){if(v.trim()===""||isNaN(+v))continue;v=String(Math.min(RANGES[k][1],Math.max(RANGES[k][0],+v)))}
     out[k]=v}
   return out;

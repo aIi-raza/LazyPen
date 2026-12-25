@@ -231,7 +231,7 @@ export function render(rs=1){
       const st=styleOf("diagrams",b.line),col=colOf(st.color),Gd=parseGraph(b.lines);weigh(st);if(!Gd.rows.length){prev="graph";continue}
       const gw=(TR-TL)*.78,gh=gw*.62,cap=Gd.title?(snap?LH:LH*1.1):0;
       const room=rows(gh);need(room+cap+LH*.6);skip(.3);
-      const gy=y;y+=drawGraph(Gd,TL+(TR-TL-gw)/2,y,gw,room,S,col,snap?{sq:val("paper")==="ruled"?LH:G.sq,row:LH,y0:TOP,x:val("paper")!=="ruled"}:null);
+      const gy=y;y+=drawGraph(Gd,TL+(TR-TL-gw)/2,y,gw,room,S,col,snap?{sq:G.lined?LH:G.sq,row:LH,y0:TOP,x:!G.lined}:null);
       if(Gd.title){const ts=S*.9,tw=runW(Gd.title,ts),tx=TL+(TR-TL-tw)/2;const cb=snap?y+LH-S*.05:y+LH*.55;write(Gd.title,tx,cb,ts,{col});handLine(tx,cb+LH*.2,tx+tw,cb+LH*.2+N()*2,S*.035,col,.4);y+=cap}
       hit("diagrams",b,TL+(TR-TL-gw)/2,gy,gw,y-gy);
       skip(.4);prev="graph";continue;

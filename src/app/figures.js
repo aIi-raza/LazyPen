@@ -5,6 +5,7 @@ import{FIGS,FIGSIZE,FIGMODE,FIGORIG,matchFigs,figDescs,similarDesc,processFigure
 import{parseDoc}from"../engine/parse.js";
 import{get,set,say,go}from"./store.js";
 import{changed}from"./projects.js";
+import{insertLines}from"./items.js";
 
 let figText="",stash=[];const STASH_MAX=10;
 const bump=()=>set({figVer:get().figVer+1});
@@ -63,11 +64,16 @@ export async function redoFigure(id,mode,str){
   const src=FIGORIG[id],im=src&&await loadImg(src);if(!im||FIGORIG[id]!==src)return;
   FIGMODE[id]={mode,str};FIGS[id]=processFigure(im,mode,str);bump();changed();
 }
+// a new figure line with this picture, below the cursor or the selection
+export function addPicture(file,desc){
+  const at=insertLines(`[[figure: ${(desc||"").replace(/[\[\]]/g,"").trim()||"picture"}]]`),f=figLines(get().text).find(f=>f.line===at);if(f&&file)setFigure(f.id,file);
+}
 export function pasteFigure(e){
   const file=[...(e.clipboardData?.items||[])].filter(i=>i.kind==="file"&&i.type.startsWith("image/")).map(i=>i.getAsFile())[0];
-  if(!file)return;e.preventDefault();
+  if(!file||e.defaultPrevented||e.clipboardData.getData("text/plain").trim())return; // Word and Excel add a picture of the text
+  e.preventDefault();if(e.target.id==="txt"){addPicture(file);return}
   const figs=figLines(get().text);
-  if(!figs.length){say("Add a [[figure: …]] line to the content first, then paste the image.");return}
+  if(!figs.length){addPicture(file);return}
   let id=get().figTarget;if(id==null||id>=figs.length){const empty=figs.find(f=>!FIGS[f.id]);id=empty?empty.id:figs[figs.length-1].id}
   setFigure(id,file);go("figs");
 }

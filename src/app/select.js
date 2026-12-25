@@ -1,6 +1,8 @@
-// Selecting on the page, like in a text editor: drag over words, click a line, double-click a word,
+// Selecting on the page: drag over words, click a line, double-click to edit it,
 // Shift+click to extend, Ctrl+click to add, drag from the margin to take whole lines, Ctrl+A for everything.
 import{get,set,go}from"./store.js";
+import{openItem,removeSel}from"./items.js";
+import{openInline}from"./inline.js";
 import{W}from"../engine/config.js";
 import{undoFormat,redoFormat,formatSel,lookOfSel,fieldsOfSel}from"./format.js";
 
@@ -19,6 +21,20 @@ export const linesOf=kind=>[...new Set(atoms.filter(a=>a.kind===kind).map(a=>a.l
 const selFrom=list=>{const m=new Map();for(const a of list){let it=m.get(a.key);if(!it)m.set(a.key,it={kind:a.kind,line:a.line,bullet:a.bullet,words:[]});if(a.i==null)it.words=null;else if(it.words&&!it.words.includes(a.i))it.words.push(a.i)}
   const items=[...m.values()];for(const it of items)if(it.words&&it.words.length===total.get(keyOf(it)))it.words=null;return items.length?{items,all:false}:null};
 const holds=sel=>{const m=new Map(sel.items.map(i=>[keyOf(i),i])),kinds=new Set(sel.items.map(i=>i.kind));return a=>{if(sel.all)return kinds.has(a.kind);const i=m.get(a.key);return!!i&&(!i.words||a.i==null||i.words.includes(a.i))}};
+// where an item starts: its page, and its place on it
+export function placeOf(kind,line){
+  const all=atoms.filter(a=>a.kind===kind&&a.line===line),l=all.filter(a=>a.p===all[0].p);if(!l.length||!el)return null;
+  const x=Math.min(...l.map(a=>a.x)),y=Math.min(...l.map(a=>a.y));return{page:el.children[l[0].p],x,y,w:Math.max(...l.map(a=>a.x+a.w))-x,h:Math.max(...l.map(a=>a.y+a.h))-y};
+}
+// lines were added or removed below `line`, and the page isn't redrawn yet
+export function shiftLines(line,by){if(!by)return;total=new Map();for(const a of atoms){if(a.line>line){a.line+=by;a.key=keyOf(a)}total.set(a.key,(total.get(a.key)||0)+1)}}
+// select an item and bring it into view, once the page is redrawn. open: start typing in it
+let wanted=null;
+export const showItem=(line,open=false)=>{wanted={line,open}};
+export function settle(){
+  const w=wanted;wanted=null;if(!w||!el)return;const l=atoms.filter(a=>a.line===w.line);if(!l.length)return;
+  anchor=l[0].n;select(selFrom(l));boxes[0]?.scrollIntoView({block:"nearest"});if(w.open)openInline(l[0].kind,w.line,true);else reveal();
+}
 const picked=()=>get().sel?atoms.filter(holds(get().sel)):[];
 export function select(sel){set({sel});paint()}
 export function selectSimilar(on=true){const{sel}=get();if(sel)select({...sel,all:on,...(on?{items:sel.items.map(i=>({...i,words:null}))}:{})})}
@@ -63,10 +79,11 @@ function move(e){
 }
 function extend(){const n=nearest(where(drag.cx,drag.cy));if(!n||n.a.n===drag.last)return;drag.last=n.a.n;select(selFrom([...drag.keep,...between(drag.from,n.a,drag.whole)]))}
 function roll(){const r=el.getBoundingClientRect(),d=drag.cy<r.top+50?drag.cy-r.top-50:drag.cy>r.bottom-90?drag.cy-r.bottom+90:0;if(d){el.scrollTop+=d*.35;extend()}} // keep going past the edge
-// the tray must not cover what was just selected
-function reveal(){setTimeout(()=>{const last=boxes[boxes.length-1],tray=document.querySelector(".dock.on");if(!el||!last||!tray)return;
+// the tray must not cover what was just selected. After a click this waits, so a double-click finds the page where it was
+let revealT;
+function reveal(ms=70){clearTimeout(revealT);revealT=setTimeout(()=>{const last=boxes[boxes.length-1],tray=document.querySelector(".dock.on");if(!el||!last||!tray)return;
   const b=last.getBoundingClientRect(),over=b.bottom+14-tray.getBoundingClientRect().top,room=boxes[0].getBoundingClientRect().top-el.getBoundingClientRect().top-10;
-  if(over>0&&room>0)el.scrollBy({top:Math.min(over,room),behavior:"smooth"})},70)}
+  if(over>0&&room>0)el.scrollBy({top:Math.min(over,room),behavior:"smooth"})},ms)}
 function up(){if(dragged)reveal();clearInterval(timer);el?.classList.remove("dragging");window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",up);window.removeEventListener("pointercancel",up);drag=null}
 function click(e){
   if(dragged){dragged=false;return}
@@ -77,15 +94,17 @@ function click(e){
   const whole=atoms.filter(x=>x.key===a.key);
   if(e.shiftKey&&anchor!=null&&atoms[anchor]){select(selFrom(between(atoms[anchor],a,false)));return}
   if(e.ctrlKey||e.metaKey){const had=picked(),on=had.some(x=>x.key===a.key);select(selFrom(on?had.filter(x=>x.key!==a.key):[...had,...whole]));anchor=a.n;return}
-  anchor=a.n;select(selFrom(whole));reveal();
+  anchor=a.n;select(selFrom(whole));reveal(420);
 }
-function dbl(e){const pt=e.target.tagName==="CANVAS"&&where(e.clientX,e.clientY),a=pt&&under(pt);if(a&&a.i!=null){anchor=a.n;select(selFrom([a]))}}
+function dbl(e){const pt=e.target.tagName==="CANVAS"&&where(e.clientX,e.clientY),a=pt&&under(pt);if(!a||e.ctrlKey||e.shiftKey)return;clearTimeout(revealT);openItem(a.kind,a.line)}
 
 /* ---------- keyboard ---------- */
 function keys(e){
   if(e.target.closest?.(EDITABLE+",.dlg")||document.querySelector(".dlg"))return;
   const{sel}=get(),k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;let done=true;
   if(k==="escape"&&sel)select(null);
+  else if(sel&&(k==="delete"||k==="backspace"))removeSel();
+  else if(sel&&k==="enter"&&!mod&&sel.items.length===1&&!e.target.closest?.("button"))openItem(sel.items[0].kind,sel.items[0].line);
   else if(mod&&k==="a"&&atoms.length)select(selFrom(atoms));
   else if(mod&&(k==="z"&&e.shiftKey||k==="y"))redoFormat();
   else if(mod&&k==="z")undoFormat();
@@ -96,9 +115,4 @@ function keys(e){
 export function mountSelect(node){
   el=node;el.addEventListener("pointerdown",down);el.addEventListener("click",click);el.addEventListener("dblclick",dbl);document.addEventListener("keydown",keys);
   return()=>{el=null;document.removeEventListener("keydown",keys)};
-}
-export function editLine(line){ // jump to the words in the text
-  go("content");
-  setTimeout(()=>{const t=document.getElementById("txt"),ls=t.value.split("\n"),from=ls.slice(0,line).join("\n").length+(line?1:0);
-    t.focus();t.setSelectionRange(from,from+ls[line].length);t.scrollTop=Math.max(0,t.scrollHeight*line/ls.length-t.clientHeight/3)},0);
 }

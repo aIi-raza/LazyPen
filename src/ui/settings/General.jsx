@@ -1,9 +1,18 @@
 import{useApp,setPref}from"../../app/store.js";
 import{draw}from"../../app/preview.js";
 import{backup,restore,wipe}from"../../app/projects.js";
+import{canPick,pickFolder,stopBackup,resumeBackup}from"../../app/backup.js";
 import{checkUpdate}from"../../app/updates.js";
 import{Icon,Spacer,Select,Check,FileButton}from"../bits.jsx";
 const THEMES=[["system","monitor","System"],["light","sun","Light"],["dark","moon","Dark"]];
+function AutoBackup(){
+  const b=useApp(s=>s.backup),at=b.at?new Date(b.at).toLocaleString(undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):null;
+  if(!canPick)return <p className="hint" id="autoBackup">This browser can't save to a folder by itself, so LazyPen reminds you once a week. In Chrome or Edge it happens automatically.</p>;
+  return <div className="pcard" id="autoBackup"><div style={{flex:1}}><b>Automatic backup</b><small>{!b.folder?"Pick a folder once, for example in OneDrive or Google Drive. LazyPen saves a copy there after every change.":b.error?`Couldn't write to “${b.folder}”.`:b.paused?`Paused. Your browser needs your OK again for “${b.folder}”.`:`On, in the folder “${b.folder}”.${at?" Last copy: "+at+".":""}`}</small></div>
+    {b.folder&&(b.paused||b.error)&&<button type="button" className="btn sm main" onClick={resumeBackup}>Turn on</button>}
+    <button type="button" className={"btn sm"+(b.folder?"":" main")} id="pickBackup" onClick={pickFolder}>{b.folder?"Change folder":"Choose folder"}</button>
+    {b.folder&&<button type="button" className="btn sm ghost" id="stopBackup" onClick={stopBackup}>Turn off</button>}</div>;
+}
 export default function General(){
   const p=useApp(s=>s.prefs),stale=useApp(s=>s.stale),msg=useApp(s=>s.updateMsg);
   return <>
@@ -25,8 +34,9 @@ export default function General(){
       <Check id="prefUpd" label="Check for a new version when LazyPen opens" hint="Looks at the LazyPen page on GitHub. Nothing about you or your work is sent." checked={p.updates!==false} onChange={v=>setPref("updates",v)}/>
       <div className="row" style={{marginTop:6}}><button type="button" className="btn sm" id="updCheck" onClick={()=>checkUpdate(true)}><Icon name="refresh-cw"/>Check now</button><span className="hint" id="updMsg">{msg}</span></div>
     </div>
-    <div className="sect"><h3>Your data</h3><p className="hint">Projects and your profile are stored only in this browser on this computer.</p>
-      <div className="row"><button type="button" className="btn sm" id="backupBtn" onClick={backup}><Icon name="archive"/>Back up everything</button>
+    <div className="sect"><h3>Your data</h3><p className="hint">Projects and your profile are stored only in this browser on this computer. If you clear the browser's data they are gone, so keep a backup.</p>
+      <AutoBackup/>
+      <div className="row" style={{marginTop:12}}><button type="button" className="btn sm" id="backupBtn" onClick={backup}><Icon name="archive"/>Back up everything</button>
         <FileButton className="btn sm" id="restoreBtn" accept=".json,application/json" onFiles={f=>restore(f[0])}><Icon name="upload"/>Restore backup</FileButton><Spacer/>
         <button type="button" className="btn sm ghost danger" id="wipeBtn" onClick={wipe}><Icon name="trash-2"/>Delete all data</button></div>
     </div>

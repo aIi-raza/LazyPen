@@ -5,7 +5,8 @@ import{setSetting}from"../../app/projects.js";
 import{LOOKLIST,OPTIONS,RANGES}from"../../app/options.js";
 import{INKS}from"../../engine/config.js";
 import{PRESETS,KINDS,FIELDS,usePreset as applyPreset,savePreset,removePreset,lookOf,setKind,clearKind,setInk,setHeadingPen}from"../../app/format.js";
-import{Icon,Spacer,Select,Range,Check,NumberBox}from"../bits.jsx";
+import{Icon,Spacer,Select,Range,Check,NumberBox,FileButton}from"../bits.jsx";
+import{newPaper,editPaper,removePaper}from"../../app/papers.js";
 import{FormatControls,Inks,Seg,BULLETS}from"../Format.jsx";
 import FontList from"../FontList.jsx";
 
@@ -35,11 +36,14 @@ export function Styles(){
 }
 const TILES=[["plain","Plain"],["ruled","Lined"],["grid","Graph"],["dots","Dotted"]];
 export function Paper(){
-  const{s,pick}=useControls(),lined=s.paper!=="plain";
+  const{s,pick}=useControls(),lined=s.paper!=="plain",papers=useApp(s=>s.papers),own=papers.find(p=>"own:"+p.id===s.paper);
   return <>
     <Block><div className="looks" role="group" aria-label="Paper">{TILES.map(([v,n])=><button key={v} type="button" className="look" data-set="paper" data-v={v} aria-pressed={s.paper===v} onClick={()=>setSetting("paper",v)}><i className={"mini "+v}/>{n}</button>)}</div>
       {lined&&<p className="hint">The writing sits on the printed lines, so they set the spacing.</p>}</Block>
-    <Block title="Page"><div className="grid">{pick("margins","Margin lines")}{pick("pageSize","Size")}{lined&&pick("lineGap",s.paper==="grid"?"Line spacing (2 squares)":"Line spacing",true)}</div></Block>
+    <Block title="Your own paper" hint="Take a photo of an empty page from your notebook. LazyPen writes on its lines."><div className="looks" id="ownPapers">{papers.map(p=><div className="scard" key={p.id}><button type="button" className="look" data-set="paper" data-v={"own:"+p.id} aria-pressed={s.paper==="own:"+p.id} onClick={()=>setSetting("paper","own:"+p.id)}><i className="photo" style={{backgroundImage:`url(${p.img})`}}/>{p.name}</button>
+        <button type="button" className="rm" title="Remove this paper" aria-label={`Remove ${p.name}`} onClick={()=>removePaper(p.id)}><Icon name="x"/></button></div>)}</div>
+      <div className="row"><FileButton className="btn" id="addPaper" accept="image/*" onFiles={f=>newPaper(f[0])}><Icon name="camera"/>Add a photo</FileButton>{own&&<button type="button" className="btn ghost" id="editPaper" onClick={()=>editPaper(own.id)}>Adjust the lines</button>}</div></Block>
+    <Block title="Page"><div className="grid">{!own&&pick("margins","Margin lines")}{pick("pageSize","Size")}{lined&&!own&&pick("lineGap",s.paper==="grid"?"Line spacing (2 squares)":"Line spacing",true)}</div></Block>
   </>;
 }
 export function Pens(){

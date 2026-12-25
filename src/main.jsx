@@ -5,6 +5,7 @@ import"./styles/work.css";
 import"./styles/settings.css";
 import"./styles/format.css";
 import"./styles/setup.css";
+import"./styles/insert.css";
 import icons from"./text/icons.svg?raw";
 import App from"./ui/App.jsx";
 
