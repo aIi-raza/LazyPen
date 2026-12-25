@@ -2,6 +2,8 @@
 import{R,N}from"./random.js";
 import{SYMW,handDrawn,fontsFor,adv,rawW,fsz,baseFam,scChars}from"./glyphs.js";
 export let MK=false; // writing with the marker?
+export let PW=1; // pen thickness, 1 = normal
+export const setWeight=v=>{PW=v};
 export const setMarker=v=>{MK=v};
 export const setPage=ctx=>{g=ctx};
 export const setPen=p=>{P=p};
@@ -21,7 +23,7 @@ export function handLine(x1,y1,x2,y2,w,col,over=1){ // ruled-by-hand line with o
   stroke(pts,w*(.92+R()*.16),col,.9);
 }
 export function symbol(ch,x,y,sz,col,bw){ // hand-drawn math symbols, x = left, y = baseline
-  const w=SYMW[ch]*sz,lw=(sz*.055+bw)*(MK?1.7:1),cy=y-sz*.3,j=()=>N()*sz*.02;
+  const w=SYMW[ch]*sz,lw=(sz*.055+bw)*(MK?1.7:1)*(PW<1?.5+PW*.5:1+(PW-1)*.6),cy=y-sz*.3,j=()=>N()*sz*.02;
   const U=(px,py)=>[x+sz*.06+px*(w-sz*.12)+j(),y-py*sz*.72+j()],poly=(...ps)=>stroke(ps.map(([a,b])=>U(a,b)),lw,col);
   const dot=(px,py,r=.06)=>{g.fillStyle=rgba(col,.92);g.beginPath();const[a,b]=U(px,py);g.arc(a,b,sz*r*(MK?1.3:1),0,7);g.fill()};
   const L=(a,b,c,d)=>stroke([[a+j(),b+j()],[(a+c)/2+j(),(b+d)/2+j()],[c+j(),d+j()]],lw,col);
@@ -84,7 +86,7 @@ export function glyph(ch,x,y,sz,col,bold,alpha){
   const px=sz*fsz(fam)*scale;g.font=`${px}px "${fam}"`;
   const rw=rawW(fam,ch,scale)*sz,dx=(w-rw*spacing)/2-rw*(1-spacing)/2; // centre this variant inside the average advance
   g.fillStyle=rgba(col,alpha);g.fillText(ch,dx,0);
-  g.strokeStyle=rgba(col,alpha*.95);g.lineJoin="round";g.lineWidth=sz*sw+bold+(MK&&!isMarkerFont?sz*.045:0);g.strokeText(ch,dx,0);
+  g.strokeStyle=rgba(col,alpha*.95);g.lineJoin="round";g.lineWidth=(sz*sw+bold+(MK&&!isMarkerFont?sz*.045:0))*Math.min(PW,1)+Math.max(0,PW-1)*sz*.05;g.strokeText(ch,dx,0);
   g.restore();return w*sc;
 }
 // write a run of text with drift; opts {col,bold,sc,drift}

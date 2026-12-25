@@ -38,15 +38,16 @@ Use the font file(s) you made for me (or the ones I attach), and give me one …
 ## Step 3 — Import
 
 Download the `…-lazypen-profile.json` file, then in LazyPen:
-**Settings (gear icon) → Profile & fonts → Import profile.**
+**Settings (gear icon) → Profile → Import profile.**
 
 Your font, page layout, LLM prompt and format guide change at once. From now on, **Copy LLM prompt**
 gives any LLM instructions to answer in *your* format.
 
 ## Prefer to do it by hand?
 
-- **Settings → Profile & fonts → Add font file** — any `.ttf` / `.otf` handwriting font. Add several pen
+- **Style tab → Handwriting fonts → Add font file** — any `.ttf` / `.otf` handwriting font. Add several pen
   fonts made from the same hand and LazyPen picks one at random per letter.
-- **Settings → Page layout** — name block position, title and heading styles, bullets, spacing, equations, tables.
-- **LLM prompt** and **Format guide** tabs — both are editable.
+- **Click anything on the page** — a small toolbar changes its pen, colour, thickness, size and more.
+- **Style** tab — ready-made styles, paper, pens, headings, spacing, name block and scan look, all in one place.
+- **Prompt** and **Guide** tabs — both are editable.
 - **Export** your profile to back it up or share it with a friend.

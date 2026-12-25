@@ -22,6 +22,8 @@ export const fontsOf=(p,role)=>(p.fonts||[]).filter(f=>roleOf(f)===role);
 // Main fonts of a role (fonts limited to a few characters are "extras" and always used alongside)
 export const mainFonts=(p,role)=>fontsOf(p,role).filter(f=>!f.only);
 export function selectedId(p,role){const m=mainFonts(p,role);if(!m.length)return null;const s=p.use?.[role]?.sel;return m.some(f=>f.id===s)?s:m[m.length-1].id}
+// Saved styles stay when another profile is imported or the profile is reset
+function keepStyles(add){const ok=(Array.isArray(add)?add:[]).filter(s=>s&&typeof s.name==="string"&&s.settings&&typeof s.settings==="object");return[...(get().profile?.styles||[]).filter(s=>!ok.some(o=>o.name===s.name)),...ok]}
 export const useAll=(p,role)=>!!p.use?.[role]?.all;
 const withIds=p=>({...p,fonts:(p.fonts||[]).map((f,i)=>f.id?f:{...f,id:"f"+hash(f.data.slice(0,4000)+i).toString(36)})});
 async function loadFonts(p){
@@ -73,11 +75,10 @@ export function editProfile(patch,redraw=false){
     if(needDraw){needDraw=false;setLayout(p.layout);setForceHand(p.handDrawn);clearCache();draw()}
     await DB.kset("profile",p)},300);
 }
-export const editLayout=(part,field,v)=>{const l=get().profile.layout||{};editProfile({layout:{...l,[part]:{...l[part],[field]:v}}},true)};
 export async function importProfile(file){
   if(!file)return;
   try{const d=JSON.parse(await file.text());if(!validProfile(d))throw new Error("not a profile");
-    const base=freshProfile(),p={...base,...d,layout:d.layout||{},defaults:{...base.defaults,...(d.defaults||{})}};
+    const base=freshProfile(),p={...base,...d,layout:d.layout||{},defaults:{...base.defaults,...(d.defaults||{})},styles:keepStyles(d.styles)};
     await applyProfile(p);
     const nb=get().settings.nameblock;if(p.defaults.nameblock&&(!nb||/^Your Name/.test(nb)))setSetting("nameblock",p.defaults.nameblock);
     say(`Profile “${p.name||"imported"}” is active.`);
@@ -88,8 +89,8 @@ export async function exportProfile(){
   await saveFile(new Blob([JSON.stringify(p,null,1)],{type:"application/json"}),`${nm}-lazypen-profile.json`);say("Profile exported.");
 }
 export async function resetProfile(){
-  if(!await ask("Reset to the LazyPen default profile?",null,"Your fonts, layout, prompt and guide go back to the defaults. Export your profile first if you want to keep it."))return;
-  await applyProfile(freshProfile());say("Default profile restored.");
+  if(!await ask("Reset to the LazyPen default profile?",null,"Your fonts, layout, prompt and guide go back to the defaults. Saved styles stay. Export your profile first if you want to keep it."))return;
+  await applyProfile({...freshProfile(),styles:keepStyles()});say("Default profile restored.");
 }
 export async function resetPrompt(){
   if(await ask("Reset the LLM prompt?",null,"It goes back to the LazyPen default prompt."))editProfile({prompt:LLM_PROMPT});

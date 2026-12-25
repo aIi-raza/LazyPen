@@ -6,6 +6,8 @@ import{seed,setSeed}from"../engine/random.js";
 import{cleanSettings,migrate}from"./options.js";
 import{syncFigs,packFigs,unpackFigs,useFigs}from"./figures.js";
 import{draw,later}from"./preview.js";
+import{moveMarks}from"./marks.js";
+import{remember,forgetPast}from"./format.js";
 import{validProfile,applyProfile,freshProfile}from"./profile.js";
 import{saveFile}from"./files.js";
 import{SAMPLE}from"./texts.js";
@@ -16,10 +18,14 @@ const newest=list=>[...list].sort((a,b)=>b.updated-a.updated)[0];
 export const newProject=(name,text,settings)=>({id:uid(),name,text,settings:settings||{...DEFAULTS,...migrate(get().profile?.defaults)},seed:newSeed(),figs:{},updated:Date.now()});
 
 /* ---------- editing ---------- */
-let saveT;
-export function changed(){syncFigs();if(!get().dirty)set({dirty:true});clearTimeout(saveT);saveT=setTimeout(saveNow,900);later()}
+let saveT,markText="";const lostMarks=new Map();
+function syncMarks(){
+  const{text,marks}=get();if(text===markText)return;
+  const moved=moveMarks(marks,markText,text,lostMarks);markText=text;set({marks:moved,sel:null});forgetPast();
+}
+export function changed(now){syncMarks();syncFigs();if(!get().dirty)set({dirty:true});clearTimeout(saveT);saveT=setTimeout(saveNow,900);later(now===true)}
 export function setText(text){set({text});changed()}
-export function setSetting(k,v){set({settings:{...get().settings,[k]:v}});changed()}
+export function setSetting(k,v){remember("set "+k);set({settings:{...get().settings,[k]:v}});changed()}
 export function shuffle(){setSeed(newSeed());setSalt({});changed()}
 export function redoPage(n){setSalt({...SALT,[n]:newSeed()});say(`Rewriting page ${n+1}…`);changed()}
 export async function loadSample(){
@@ -28,7 +34,7 @@ export async function loadSample(){
 }
 
 /* ---------- saving ---------- */
-const snapshot=()=>({...get().project,text:get().text,settings:get().settings,seed,salts:{...SALT},...packFigs(),updated:Date.now()});
+const snapshot=()=>({...get().project,text:get().text,settings:get().settings,style:get().style,marks:get().marks,seed,salts:{...SALT},...packFigs(),updated:Date.now()});
 export async function saveNow(){
   clearTimeout(saveT);if(!get().project)return;
   const p=snapshot(),{projects}=get();
@@ -41,8 +47,8 @@ export async function openProject(p){
   clearTimeout(saveT);ls.set("hs-current",p.id);
   setSalt({...(p.salts||{})});setSeed(p.seed||20240611);
   const text=p.text||"";
-  set({project:p,text,settings:cleanSettings(p.settings),dirty:false,ready:true});
-  useFigs(figs,text);draw();
+  set({project:p,text,settings:cleanSettings(p.settings),style:p.style||{},marks:p.marks||{},sel:null,dirty:false,ready:true});
+  markText=text;lostMarks.clear();forgetPast();useFigs(figs,text);draw();
 }
 async function addAndOpen(p){set({projects:[...get().projects,p]});await DB.put(p);await openProject(p)}
 export async function switchProject(p){if(p.id===get().project?.id)return;await saveNow();await openProject(get().projects.find(x=>x.id===p.id)||p)}
@@ -51,7 +57,7 @@ export async function switchProject(p){if(p.id===get().project?.id)return;await 
 export async function createProject(){
   const n=await ask("New project","Assignment "+(get().projects.length+1));if(!n)return;
   await saveNow();const s={...get().settings},nb=get().profile?.defaults?.nameblock;if(nb)s.nameblock=nb;
-  await addAndOpen(newProject(n,"",s));document.getElementById("txt")?.focus();
+  await addAndOpen({...newProject(n,"",s),style:get().style});document.getElementById("txt")?.focus();
 }
 export async function renameProject(){
   const n=await ask("Rename project",get().project.name);if(!n)return;

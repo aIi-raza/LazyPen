@@ -16,7 +16,7 @@ const fileName=()=>((parseDoc(get().text).filter(b=>b.t==="title").map(b=>b.text
 
 export let exporting=false;
 async function exportPages(onPage){ // renders every page at export quality, one at a time
-  const{prefs,settings,text}=get();configure(settings,text);
+  const{prefs,settings,text,style,marks}=get();configure(settings,text,style,marks);
   const sc=(+prefs.dpi||150)/200,q=+prefs.q||.8,inks=render(sc),n=inks.length;
   for(let i=0;i<n;i++){set({status:`Preparing page ${i+1} of ${n}…`,progress:Math.round((i+1)/n*100)});
     await frame();await onPage(finish(inks[i],i,inks,sc),i,n,q)}

@@ -8,6 +8,8 @@ let prefs={};try{prefs=JSON.parse(ls.get("lp-prefs")||"{}")}catch(e){}
 let state={
   ready:false,
   text:"",settings:{...DEFAULTS},      // the open project, as edited
+  style:{},marks:{},                   // its formatting: per kind of item, and for single items (by line number)
+  sel:null,canUndo:false,              // the item clicked on the page
   project:null,projects:[],dirty:false, // the open project, as last saved
   profile:null,fontsVer:0,             // handwriting profile; fontsVer changes when its fonts are (re)loaded
   figVer:0,figTarget:null,             // figVer changes when a figure image changes

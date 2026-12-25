@@ -36,7 +36,7 @@ hand-drawn graphs and flowcharts, highlighter, crossed-out words — then adds a
 Out of the box LazyPen uses a neutral handwriting font (Patrick Hand) and a common layout. To get your
 own handwriting and your own format, follow **[CUSTOMIZE.md](CUSTOMIZE.md)** — Claude builds your font
 and your profile from photos in about 15 minutes, using the guides in [`claude/`](claude).
-You can also add `.ttf` fonts and change the layout by hand in **Settings**.
+You can also add `.ttf` fonts and change every part of the look in the **Style** tab.
 
 ## What it understands
 
@@ -54,6 +54,8 @@ Full list in the app's **Format guide** tab.
 ## Features
 
 - Your own fonts: several pen sets used at random per letter, a marker set for headings
+- Click anything on the page to format it: pen or marker, colour, thickness, size, underline — for all similar items or only that one
+- Ready-made styles, and your own saved ones
 - Profiles: layout, fonts, LLM prompt and format guide in one importable file
 - Scan looks: scanner app, warm paper, magic colour, photocopy, black & white, phone photo
 - Show-through like real paper: the mirrored back of each sheet (written on both sides) or the faint sheet underneath

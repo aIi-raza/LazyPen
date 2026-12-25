@@ -13,7 +13,7 @@ const PANELS=[["content",ContentTab],["figs",FiguresTab],["style",StyleTab],["pr
 export default function Side(){
   const tab=useApp(s=>s.tab),text=useApp(s=>s.text);useApp(s=>s.figVer);
   const figs=useMemo(()=>figLines(text),[text]),missing=figs.filter(f=>!FIGS[f.id]).length;
-  const badge=figs.length>0&&<> <span className={"badge"+(missing?" warn":"")} id="figBadge">{missing?`${missing} missing`:figs.length}</span></>;
+  const badge=figs.length>0&&<> <span className={"badge"+(missing?" warn":"")} id="figBadge" title={missing?`${missing} without a picture yet`:undefined}>{missing||figs.length}</span></>;
   return <aside className="side">
     <nav className="tabs seg" role="tablist" aria-label="Editor sections"><Tabs prefix="p" value={tab} onChange={t=>set({tab:t})}
       tabs={[{id:"content",label:"Content"},{id:"figs",label:"Figures",extra:badge},{id:"style",label:"Style"},{id:"prompt",label:"Prompt"},{id:"help",label:"Guide"}]}/></nav>

@@ -2,7 +2,7 @@
 
 A **profile** makes LazyPen write like one particular student: their handwriting fonts, how they lay
 out a page, the prompt they give an LLM, and their format guide. It is one `.json` file the student
-imports in **LazyPen → Settings → Profile & fonts → Import profile**.
+imports in **LazyPen → Settings → Profile → Import profile**.
 
 **Inputs:** photos of 2–4 pages the student wrote by hand, and their font files (from
 [FONT.md](FONT.md), or fonts they attach). **Output:** `<name>-lazypen-profile.json`.
@@ -40,18 +40,23 @@ Fill only what differs from the defaults (shown in **bold**). Sizes are multiple
   "h3":        {"align": "left", "case": "as-is", "color": "head", "size": 1.02, "underline": "none", "marker": true, "indent": -0.3, "spaceBefore": 0.3},
   "bullets":   {"style": "margin-dot"},                           // margin-dot | dot | dash | arrow | star
   "body":      {"lineHeight": 1.3, "wordGap": 1.25},               // lineHeight 1.1–1.9, wordGap 0.9–1.8
-  "equations": {"align": "center"},                               // center | left
-  "tables":    {"header": "head"}                                 // head | body (ink of the header row)
+  "equations": {"align": "center", "color": "body"},                               // center | left
+  "tables":    {"header": "head", "color": "body"},                // header = ink of the header row
+  "code":      {"color": "body"},
+  "diagrams":  {"color": "body"}
 }
 ```
 
 - `align`: left | center | right · `case`: as-is | smallcaps | upper | lower · `color`: head | body
-  (head = the heading ink, body = the normal pen) · `underline`: none | single | double ·
+  (head = the heading ink, body = the normal pen), or a fixed ink: black | blue | red | green | purple | brown | pencil | `#rrggbb`.
+  Prefer head/body, so the student can change their pens in one place · `underline`: none | single | double ·
   `marker`: heading written bolder (needs the student's **Marker** heading setting on, the default).
+- `size` and `weight` (line thickness, 1 = normal, 0.4–2.4) also work on `body`, `equations`, `tables`, `code` and `nameBlock`;
+  `diagrams` takes `weight` only.
 - `indent` moves a left-aligned heading into the margin (negative) or inwards (positive), in text-size units.
 
 Also set `defaults` (applied to new projects): `nameblock` (lines joined with `\n`),
-`paper` (`plain` | `ruled` | `grid` | `dots`), `margins` (`left` | `both` | `none`), `lineGap` (`7` | `8` | `9` | `10`, mm between lines on printed paper), `bodyInk` (`black` | `blue`), `headInk` (`blue` | `black` | `green` | `red`).
+`paper` (`plain` | `ruled` | `grid` | `dots`), `margins` (`left` | `both` | `none`), `lineGap` (`7` | `8` | `9` | `10`, mm between lines on printed paper), `bodyInk` and `headInk` (`black` | `blue` | `red` | `green` | `purple` | `brown` | `pencil` | `#rrggbb`), `marker` (`1` headings in marker | `0` same pen), `penWeight` and `markerWeight` (thickness, `0.4`–`2`).
 
 ## 3. Their LLM prompt
 
@@ -85,8 +90,8 @@ python3 lazypen/tools/make_profile.py --name "Sara Khan" --author "Sara Khan" --
 - Heading fonts written with a marker: `--font marker FILE --spacing 0.88`.
 
 Check the file is valid JSON and every font entry has `data`. Give the student the `.json` file and
-tell them: **LazyPen → Settings (gear) → Profile & fonts → Import profile.** Mention that
-they can still adjust anything under **Page layout**, and edit the prompt in the **LLM prompt** tab.
+tell them: **LazyPen → Settings (gear) → Profile → Import profile.** Mention that
+they can still adjust anything in the **Style** tab or by clicking it on the page, and edit the prompt in the **Prompt** tab.
 
 ## Profile file reference
 
