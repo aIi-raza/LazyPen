@@ -51,6 +51,10 @@ function newPage(){
   f.append(document.createElement("small"),rb);pg.append(document.createElement("canvas"),f);el.append(pg);io.observe(pg);return pg;
 }
 
+// While the opening animation plays, only the first two pages are written, so it runs smoothly. The rest follows.
+let partly=false;
+const opening=()=>{const s=document.getElementById("splash");return!!s&&!s.classList.contains("out")};
+export const drawRest=()=>{if(partly)draw()};
 let gen=0,drawing=false,timer;
 export async function draw(){
   const my=++gen;clearTimeout(timer);if(!el)return;
@@ -58,21 +62,24 @@ export async function draw(){
   await frame();if(my!==gen||!el)return;
   const{settings,text,style,marks,prefs}=get(),sc=PREVIEW_SC[prefs.preview]||.55;
   configure(settings,text,style,marks);
-  let inks;try{inks=render(sc)}catch(e){console.error(e);drawing=false;set({status:"Couldn't draw part of the text: "+e.message,progress:0});return}
+  let inks;try{partly=opening();inks=render(sc,partly?2:undefined)}catch(e){console.error(e);drawing=false;set({status:"Couldn't draw part of the text: "+e.message,progress:0});return}
   setHits(inks.hits);el.style.setProperty("--k",zoomW()/W);
   const sk=JSON.stringify({...CFG,text:0,seed,sc,LAYOUT}),bm=showThrough();
-  pending.clear();
+  pending.clear();const rough=[];
   inks.forEach((ink,i)=>{
     const nb=bm==="back"?(inks.sig[i^1]??""):bm==="below"?(inks.sig[i+1]??""):"";
     const key=sk+"|"+i+"|"+inks.sig[i]+"|"+nb,pg=el.children[i]||newPage();
     pg.querySelector(".pfoot small").textContent=`Page ${i+1}`;pg.querySelector(".pfoot button").title=`Write page ${i+1} again with fresh natural variation. Other pages stay the same.`;
     if(cache.has(key))setCanvas(pg,cache.get(key));
-    else{setCanvas(pg,draft(ink,i,sc));pending.set(pg,{inks,i,key,sc})}
+    else{pending.set(pg,{inks,i,key,sc});
+      if(visible.has(pg)||!visible.size&&i<1)setCanvas(pg,draft(ink,i,sc)); // pages further down follow one by one, so the window stays responsive
+      else{rough.push(pg);const c=pg.firstChild,w=Math.round(W*sc),h=Math.round(H*sc);if(c.width!==w||c.height!==h){const e=document.createElement("canvas");e.width=w;e.height=h;setCanvas(pg,e)}}}
   });
   while(el.children.length>inks.length){io.unobserve(el.lastChild);visible.delete(el.lastChild);el.lastChild.remove()}
   paint();settle();
   drawing=false;set({pageCount:inks.length,progress:60,status:pending.size?"Finishing visible pages…":"Ready."});showStats();
   kick();
+  for(const pg of rough){await frame();if(my!==gen||!el)return;const j=pending.get(pg);if(j)setCanvas(pg,draft(j.inks[j.i],j.i,j.sc))}
 }
 // redraw shortly after the last change (or only on request, if automatic updates are off)
 export function later(now){ // now: formatting, which should show at once

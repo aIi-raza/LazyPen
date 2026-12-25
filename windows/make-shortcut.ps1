@@ -18,6 +18,8 @@ foreach ($p in $places) {
   $lnk.Description = 'LazyPen'
   $lnk.Save()
 }
+# Windows remembers old icons; this makes it read them again
+try { & "$env:SystemRoot\System32\ie4uinit.exe" -show } catch {}
 Write-Host ''
 Write-Host 'Done! "LazyPen" is now on your Desktop and in the Start menu.'
 Write-Host 'Tip: open it from the Start menu, then right-click its taskbar icon > Pin to taskbar.'

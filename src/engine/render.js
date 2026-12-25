@@ -13,7 +13,11 @@ export function tokW(tk,sz){
   if(tk.wrong)return runW(tk.wrong,sz)+adv(" ",sz)+runW(tk.s,sz);
   return runW(tk.s,sz,false);
 }
-export function render(rs=1){
+// The ink is drawn by the processor (willReadFrequently): thousands of slightly turned letters
+// take a laptop's graphics chip ten times longer.
+const ENOUGH={};
+// most: stop after this many pages (they look the same as in the full text)
+export function render(rs=1,most=Infinity){
   const G=geom(),{S,LH,snap,TL,TR,TOP,BOT}=G;
   setPen({m:+val("mess"),S,LH});
   const body=inkOf(val("bodyInk")),head=inkOf(val("headInk")),markerOn=val("marker")==="1";
@@ -26,7 +30,7 @@ export function render(rs=1){
   const pages=[];let cv,y;
   let curSig="";const sigs=[],hits=[]; // hits: where each item landed, for clicking on the page
   const hit=(kind,b,x,y,w,h,words)=>hits[hits.length-1].push({kind,line:b?b.line:-1,bullet:!!b?.bullet,id:b?.id,x,y,w,h,words}); // words: [{i,x,w}]
-  const newPage=()=>{cv=document.createElement("canvas");cv.width=Math.round(W*rs);cv.height=Math.round(H*rs);setPage(cv.getContext("2d"));g.setTransform(rs,0,0,rs,0,0);pages.push(cv);hits.push([]);sigs.push(curSig+(SALT[pages.length-1]?"~"+SALT[pages.length-1]:""));y=TOP;
+  const newPage=()=>{if(pages.length>=most)throw ENOUGH;cv=document.createElement("canvas");cv.width=Math.round(W*rs);cv.height=Math.round(H*rs);setPage(cv.getContext("2d",{willReadFrequently:true}));g.setTransform(rs,0,0,rs,0,0);pages.push(cv);hits.push([]);sigs.push(curSig+(SALT[pages.length-1]?"~"+SALT[pages.length-1]:""));y=TOP;
     const p=pages.length-1;
     if(tired){P.m=baseM*(1+Math.min(p,6)*.07);P.grow=1+Math.min(p,6)*.007}
     if(p===penAt){for(let i=0;i<3;i++){body[i]=Math.max(0,Math.min(255,body[i]+(i===2?22:6)));head[i]=Math.max(0,Math.min(255,head[i]+(i===2?-12:8)))}} // switched to another pen
@@ -35,6 +39,7 @@ export function render(rs=1){
   const skip=f=>{y+=snap?Math.round(f)*LH:LH*f};             // blank space of f lines
   const onLine=f=>snap?y+LH-S*.05+N()*S*.02*P.m:y+LH*f;      // baseline of the row at y
   const rows=h=>snap?Math.ceil(h/LH-.05)*LH:h;               // height rounded up to whole rows
+  try{
   newPage();
   // name block
   const nb=val("nameblock").split("\n").map(s=>s.trim()).filter(Boolean);
@@ -256,6 +261,7 @@ export function render(rs=1){
     }
   }
   flushEq();
+  }catch(e){if(e!==ENOUGH)throw e}
   setWeight(1);pages.sig=sigs;pages.hits=hits;
   return pages;
 }
