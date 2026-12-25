@@ -25,7 +25,7 @@ hand-drawn graphs and flowcharts, highlighter, crossed-out words — then adds a
 
 ## Every assignment
 
-1. Click **Copy LLM prompt** (top right).
+1. Click **Copy AI prompt** (top right).
 2. In ChatGPT / Claude: paste the prompt, then attach or paste your assignment.
 3. Paste the answer into the **Content** tab.
 4. If it contains `[[figure: …]]`, draw that figure, take a photo and paste it in the **Figures** tab (Ctrl+V).
@@ -36,7 +36,7 @@ hand-drawn graphs and flowcharts, highlighter, crossed-out words — then adds a
 Out of the box LazyPen uses a neutral handwriting font (Patrick Hand) and a common layout. To get your
 own handwriting and your own format, follow **[CUSTOMIZE.md](CUSTOMIZE.md)** — Claude builds your font
 and your profile from photos in about 15 minutes, using the guides in [`claude/`](claude).
-You can also add `.ttf` fonts and change every part of the look in the **Style** tab.
+You can also add `.ttf` fonts and change every part of the look in the sidebar: **Styles, Paper, Pens, Headings, Scan**.
 
 ## What it understands
 
@@ -49,13 +49,13 @@ $$ x = \frac{-b}{2a} $$             → equation, = aligned     $$ \boxed{27} $$
 ```graph / ```flow                  → drawn for you           [[figure: …]]   → your own drawing
 ~~~
 
-Full list in the app's **Format guide** tab.
+Full list in the app's **How to write** section.
 
 ## Features
 
 - Your own fonts: several pen sets used at random per letter, a marker set for headings
 - Guided setup for your own handwriting: checks your photo and the finished file, and tells you what to do if something is wrong
-- Click anything on the page to format it: pen or marker, colour, thickness, size, underline — for all similar items or only that one
+- Select words or lines on the page by dragging and format them: pen or marker, colour, thickness, size, underline, highlight, cross out, alignment. Turn a line into a heading or bullet, undo and redo, or change all similar items at once
 - Ready-made styles, and your own saved ones
 - Profiles: layout, fonts, LLM prompt and format guide in one importable file
 - Scan looks: scanner app, warm paper, magic colour, photocopy, black & white, phone photo

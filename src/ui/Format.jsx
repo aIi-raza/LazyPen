@@ -1,9 +1,9 @@
-// The formatting controls, used by the toolbar on the page and by the Style tab.
+// Formatting controls, used by the tray and by the Headings section.
 import{INKLIST}from"../app/options.js";
 import{INKS}from"../engine/config.js";
 import{Select}from"./bits.jsx";
 const css=v=>INKS[v]?`rgb(${INKS[v]})`:v;
-const CHOICES={underline:[["none","No underline"],["single","Underline"],["double","Double underline"]],align:[["left","Left"],["center","Centre"],["right","Right"]],
+export const CHOICES={underline:[["none","No underline"],["single","Underline"],["double","Double underline"]],align:[["left","Left"],["center","Centre"],["right","Right"]],
   case:[["as-is","As typed"],["smallcaps","Small caps"],["upper","CAPITALS"],["lower","lowercase"]],position:[["top-right","Top right"],["top-left","Top left"],["top-center","Top centre"],["none","Don't show"]]};
 export const BULLETS=[["margin-dot","Dot in the margin"],["dot","Dot, indented"],["dash","Dash"],["arrow","Arrow"],["star","Star"]];
 
@@ -22,7 +22,7 @@ export const Seg=({options,value,onChange,label})=><div className="seg" role="ra
 export function FormatControls({kind,fields,look,inks,onChange}){
   const ink=c=>c==="head"?inks.head:!c||c==="body"?inks.body:c,F=({t,children})=><div className="ff"><span>{t}</span>{children}</div>;
   const make={
-    pen:()=>F({t:"Write with",children:<Seg label="Write with" options={[[false,"Pen"],[true,"Marker"]]} value={look.marker} onChange={v=>onChange("marker",v)}/>}),
+    marker:()=>F({t:"Write with",children:<Seg label="Write with" options={[[false,"Pen"],[true,"Marker"]]} value={look.marker} onChange={v=>onChange("marker",v)}/>}),
     color:()=>F({t:"Colour",children:<Inks label="Colour" value={ink(look.color)} onChange={v=>onChange("color",v)}/>}),
     header:()=>F({t:"Header row",children:<Inks label="Header row" value={ink(look.header)} onChange={v=>onChange("header",v)}/>}),
     weight:()=>F({t:"Thickness",children:<Step label="Thickness" min={.4} max={2.4} step={.2} value={look.weight} onChange={v=>onChange("weight",v)}/>}),

@@ -3,7 +3,7 @@
 // Images whose line was removed wait in the stash (saved with the project) and return if the line comes back.
 import{FIGS,FIGSIZE,FIGMODE,FIGORIG,matchFigs,figDescs,similarDesc,processFigure}from"../engine/figures.js";
 import{parseDoc}from"../engine/parse.js";
-import{get,set,say}from"./store.js";
+import{get,set,say,go}from"./store.js";
 import{changed}from"./projects.js";
 
 let figText="",stash=[];const STASH_MAX=10;
@@ -69,5 +69,5 @@ export function pasteFigure(e){
   const figs=figLines(get().text);
   if(!figs.length){say("Add a [[figure: …]] line to the content first, then paste the image.");return}
   let id=get().figTarget;if(id==null||id>=figs.length){const empty=figs.find(f=>!FIGS[f.id]);id=empty?empty.id:figs[figs.length-1].id}
-  setFigure(id,file);set({tab:"figs"});
+  setFigure(id,file);go("figs");
 }

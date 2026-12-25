@@ -23,6 +23,7 @@ function syncMarks(){
   const{text,marks}=get();if(text===markText)return;
   const moved=moveMarks(marks,markText,text,lostMarks);markText=text;set({marks:moved,sel:null});forgetPast();
 }
+export const swapText=text=>{markText=text;set({text})}; // a change that keeps line numbers, so formatting stays put
 export function changed(now){syncMarks();syncFigs();if(!get().dirty)set({dirty:true});clearTimeout(saveT);saveT=setTimeout(saveNow,900);later(now===true)}
 export function setText(text){set({text});changed()}
 export function setSetting(k,v){remember("set "+k);set({settings:{...get().settings,[k]:v}});changed()}

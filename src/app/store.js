@@ -9,7 +9,7 @@ let state={
   ready:false,
   text:"",settings:{...DEFAULTS},      // the open project, as edited
   style:{},marks:{},                   // its formatting: per kind of item, and for single items (by line number)
-  sel:null,canUndo:false,              // the item clicked on the page
+  sel:null,canUndo:false,canRedo:false, // what is selected on the page (see format.js)
   project:null,projects:[],dirty:false, // the open project, as last saved
   profile:null,fontsVer:0,             // handwriting profile; fontsVer changes when its fonts are (re)loaded
   figVer:0,figTarget:null,             // figVer changes when a figure image changes
@@ -17,7 +17,7 @@ let state={
   ask:null,fontPreview:null,
   status:"Ready.",progress:0,stats:"",pageCount:0,stale:false,
   zoom:ls.get("hs-zoom")||"fit",
-  prefs:{theme:"system",preview:"balanced",auto:true,dpi:"150",q:"0.8",updates:true,...prefs}, // per computer, not per project
+  prefs:{theme:"system",preview:"balanced",auto:true,dpi:"150",q:"0.8",updates:true,panel:true,rail:false,...prefs}, // per computer, not per project
   update:null,updateMsg:""
 };
 const subs=new Set();
@@ -26,6 +26,8 @@ export function set(patch){state={...state,...patch};for(const f of subs)f()}
 const subscribe=f=>{subs.add(f);return()=>subs.delete(f)};
 export const useApp=pick=>useSyncExternalStore(subscribe,()=>pick(state));
 
+// Open a section of the sidebar
+export function go(tab){set({tab});if(!state.prefs.panel)setPref("panel",true)}
 export const say=status=>set({status});
 export function setPref(k,v){set({prefs:{...state.prefs,[k]:v}});ls.set("lp-prefs",JSON.stringify(state.prefs))}
 

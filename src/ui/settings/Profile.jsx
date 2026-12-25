@@ -8,7 +8,7 @@ export default function Profile(){
     <header><h3>Profile</h3><p className="hint">A profile holds your handwriting fonts, saved styles, page layout, LLM prompt and format guide. Import one, or share yours.</p></header>
     <div className="pcard"><span className="av" id="profAv" aria-hidden="true">{((p.name||"L").trim()[0]||"L").toUpperCase()}</span><div><b id="profName">{p.name||"Untitled profile"}</b><small id="profMeta">{n?`${n} font${n>1?"s":""}`:"Built-in font"}{p.author?` · by ${p.author}`:""}</small></div><Spacer/>
       <button type="button" className="btn sm" id="profExport" onClick={exportProfile}><Icon name="file-down"/>Export</button><ImportButton id="profImport"/></div>
-    <div className="sect" style={{marginTop:20,borderTop:0,paddingTop:0}}><p className="hint" style={{marginBottom:14}}>Fonts, colours and layout are in the <b>Style</b> tab.</p><div className="grid">
+    <div className="sect" style={{marginTop:20,borderTop:0,paddingTop:0}}><p className="hint" style={{marginBottom:14}}>Fonts are under <b>Pens</b> in the sidebar.</p><div className="grid">
       <label>Profile name<input className="inp" id="profNameIn" value={p.name||""} onChange={e=>editProfile({name:e.target.value})}/></label>
       <label>Always hand-draw these characters<input className="inp" id="profHand" placeholder="e.g. x" title="Characters your font draws badly. LazyPen draws them with pen strokes instead." value={p.handDrawn||""} onChange={e=>editProfile({handDrawn:e.target.value.replace(/\s/g,"")},true)}/></label>
       <label className="wide">Name block for new projects<textarea className="inp" id="profNB" rows={3} value={p.defaults?.nameblock||""} onChange={e=>editProfile({defaults:{...p.defaults,nameblock:e.target.value}})}/></label>

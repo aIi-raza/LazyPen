@@ -1,5 +1,5 @@
 // The handwriting profile: fonts, page layout, LLM prompt and format guide in one importable file.
-import{get,set,say,ask}from"./store.js";
+import{get,set,say,ask,go}from"./store.js";
 import DB from"./db.js";
 import{hash}from"../engine/random.js";
 import{setLayout}from"../engine/config.js";
@@ -114,6 +114,6 @@ export async function loadProfile(){const p=await DB.kget("profile");await apply
 export async function copyText(s,msg){try{await navigator.clipboard.writeText(s);say(msg)}catch(e){say("Select the text and copy it.")}}
 export async function copyPrompt(){
   try{await navigator.clipboard.writeText(get().profile?.prompt||LLM_PROMPT);say("Prompt copied. Paste it into ChatGPT/Claude, then add your assignment.")}
-  catch(e){set({tab:"prompt"});setTimeout(()=>{const t=document.getElementById("promptText");t.focus();t.select();
+  catch(e){go("prompt");setTimeout(()=>{const t=document.getElementById("promptText");t.focus();t.select();
     let ok=false;try{ok=document.execCommand("copy")}catch(_){}say(ok?"Prompt copied.":"Select the prompt text and copy it.")},0)}
 }

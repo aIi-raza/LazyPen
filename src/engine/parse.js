@@ -1,4 +1,7 @@
-// Text typed in the Content tab -> list of blocks.
+// Text typed in the Text section -> list of blocks.
+// The words of a line. Word formatting counts them, so "$x + 1$" and "~~two words~~" are one word each.
+export function tokens(text){return text.match(/~~[^~]+~~|[^\s$]*\$[^$]+\$[^\s$]*|\S+/g)||[]}
+export const wordsOf=line=>tokens(parseDoc(line||"")[0]?.text||"");
 export function parseDoc(text){
   const lines=text.replace(/\r/g,"").split("\n"),out=[];let fig=0,line=0;
   // the line number is hidden from JSON, so moving a block does not change its handwriting

@@ -1,8 +1,9 @@
 import{useState,useEffect,useRef}from"react";
-import{useApp,set}from"../app/store.js";
+import{useApp}from"../app/store.js";
 import{switchProject,createProject,renameProject,duplicateProject,deleteProject}from"../app/projects.js";
 import{copyPrompt}from"../app/profile.js";
 import{exportPdf,exportImages}from"../app/files.js";
+import{undoFormat,redoFormat}from"../app/format.js";
 import{Icon}from"./bits.jsx";
 
 const day=t=>new Date(t).toLocaleDateString(undefined,{day:"numeric",month:"short"});
@@ -29,15 +30,15 @@ function ProjectMenu(){
   </div>;
 }
 export default function Header(){
-  const ready=useApp(s=>s.ready),dirty=useApp(s=>s.dirty);
+  const ready=useApp(s=>s.ready),dirty=useApp(s=>s.dirty),canUndo=useApp(s=>s.canUndo),canRedo=useApp(s=>s.canRedo);
   return <header className="bar">
-    <div className="brand"><b><Icon name="pen-line"/></b><span>LazyPen</span></div>
-    <div className="sep"/>
     <ProjectMenu/>
     <span id="saved" data-s={dirty?"dirty":""}>{ready?dirty?"Unsaved changes":"Saved":""}</span>
+    <div className="sep"/>
+    <button className="btn ghost icon" id="undo" title="Undo formatting (Ctrl+Z)" aria-label="Undo formatting" disabled={!canUndo} onClick={undoFormat}><Icon name="undo"/></button>
+    <button className="btn ghost icon" id="redo" title="Redo formatting (Ctrl+Y)" aria-label="Redo formatting" disabled={!canRedo} onClick={redoFormat}><Icon name="redo"/></button>
     <div className="spacer"/>
-    <button className="btn ghost icon" id="openSettings" title="Settings (Ctrl+,)" aria-label="Settings" disabled={!ready} onClick={()=>set({settingsOpen:true})}><Icon name="settings"/></button>
-    <button className="btn ghost" id="prompt" title="Copy the instructions to paste into ChatGPT or Claude" onClick={copyPrompt}><Icon name="clipboard-copy"/><span className="lbl">Copy LLM prompt</span></button>
+    <button className="btn ghost" id="prompt" title="Copy the instructions to paste into ChatGPT or Claude" onClick={copyPrompt}><Icon name="clipboard-copy"/><span className="lbl">Copy AI prompt</span></button>
     <div className="sep"/>
     <button className="btn" id="jpg" title="Download every page as a JPG image (ZIP)" disabled={!ready} onClick={exportImages}><Icon name="images"/><span className="lbl">Images</span></button>
     <button className="btn main" id="pdf" title="Download PDF (Ctrl+P)" disabled={!ready} onClick={exportPdf}><Icon name="download"/><span className="lbl">Download PDF</span></button>

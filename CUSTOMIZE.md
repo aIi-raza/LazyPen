@@ -1,6 +1,6 @@
 # Make LazyPen write like you
 
-Open LazyPen → **Settings (gear icon) → Make it yours**. It takes you through five steps:
+Open LazyPen → **My handwriting** (bottom of the sidebar). It takes you through five steps:
 
 1. **Write** — copy the rows it shows onto plain white paper with your normal pen, twice.
 2. **Photo** — take a photo in daylight. LazyPen checks it for you: too small, blurry, dark or lined.
@@ -23,9 +23,9 @@ Your photos stay on your computer until you send them to Claude yourself.
 
 ## Prefer to do it by hand?
 
-- **Style tab → Handwriting fonts → Add pen font** — any `.ttf` / `.otf` handwriting font. Add several made
+- **Pens → Your fonts → Add pen font** — any `.ttf` / `.otf` handwriting font. Add several made
   from the same hand and LazyPen can pick one at random per letter.
-- **Click anything on the page** — a small toolbar changes its pen, colour, thickness, size and more.
-- **Style** tab — ready-made styles, paper, pens, headings, spacing, name block and scan look, all in one place.
-- **Prompt** and **Guide** tabs — both are editable.
+- **Drag over words on the page** — the tray at the bottom changes their pen, colour, thickness, size and more.
+- **Styles, Paper, Pens, Headings** and **Scan** in the sidebar — everything about the look.
+- **AI prompt** and **How to write** — both are editable.
 - **Settings → Profile → Export** — back up your handwriting, or use it on another computer.

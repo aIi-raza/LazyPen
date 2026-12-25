@@ -1,13 +1,12 @@
 // Lays the blocks out on pages and writes them in ink. Returns one transparent canvas per page.
 import{R,N,seed,hash,reseed}from"./random.js";
-import{W,H,CFG,HL,LAYOUT,MARKS,SALT,val,geom,inkOf,styleOf}from"./config.js";
+import{W,H,CFG,HL,HLS,LAYOUT,MARKS,SALT,val,geom,inkOf,styleOf}from"./config.js";
 import{adv,runW}from"./glyphs.js";
 import{g,P,setPage,setPen,setWeight,rgba,handLine,symbol,write,scribble}from"./pen.js";
 import{richParts,isMath,richW,writeRich,parseTex,box,splitEq}from"./math.js";
-import{parseDoc}from"./parse.js";
+import{parseDoc,tokens}from"./parse.js";
 import{parseGraph,drawGraph,parseFlow,drawFlow}from"./diagrams.js";
 import{FIGS,FIGSIZE,FIGMODE,figKey,tint}from"./figures.js";
-export function tokens(text){return text.match(/~~[^~]+~~|[^\s$]*\$[^$]+\$[^\s$]*|\S+/g)||[]}
 export function tokW(tk,sz){
   if(tk.rich)return richW(tk.s,sz);
   if(tk.strike)return runW(tk.s,sz,false);
@@ -26,7 +25,7 @@ export function render(rs=1){
   const doc=parseDoc(CFG.text||"");
   const pages=[];let cv,y;
   let curSig="";const sigs=[],hits=[]; // hits: where each item landed, for clicking on the page
-  const hit=(kind,b,x,y,w,h)=>hits[hits.length-1].push({kind,line:b?b.line:-1,bullet:!!b?.bullet,id:b?.id,x,y,w,h});
+  const hit=(kind,b,x,y,w,h,words)=>hits[hits.length-1].push({kind,line:b?b.line:-1,bullet:!!b?.bullet,id:b?.id,x,y,w,h,words}); // words: [{i,x,w}]
   const newPage=()=>{cv=document.createElement("canvas");cv.width=Math.round(W*rs);cv.height=Math.round(H*rs);setPage(cv.getContext("2d"));g.setTransform(rs,0,0,rs,0,0);pages.push(cv);hits.push([]);sigs.push(curSig+(SALT[pages.length-1]?"~"+SALT[pages.length-1]:""));y=TOP;
     const p=pages.length-1;
     if(tired){P.m=baseM*(1+Math.min(p,6)*.07);P.grow=1+Math.min(p,6)*.007}
@@ -48,15 +47,27 @@ export function render(rs=1){
   const headLines=(s,sz,sc)=>{const max=TR-TL,out=[];let line="";for(const wd of tokens(s)){const tt=line?line+" "+wd:wd;if(line&&richW(tt,sz,sc)*1.1>max){out.push(line);line=wd}else line=tt}out.push(line);return out};
   let prev=null,eqGroup=[];
   const caseOf=(s,c)=>c==="upper"?s.split(/(\$[^$]+\$)/).map(p=>p.startsWith("$")?p:p.toUpperCase()).join(""):c==="lower"?s.split(/(\$[^$]+\$)/).map(p=>p.startsWith("$")?p:p.toLowerCase()).join(""):s;
+  const highlight=(x0,x1,base,Z,drift,c)=>{const y0=base-Z*.72,y1=base+Z*.18,j=()=>N()*Z*.06;
+    g.save();g.globalCompositeOperation="destination-over";g.fillStyle=HLS[c]||HL;g.beginPath();
+    g.moveTo(x0-Z*.12+j(),y0+drift(x0)+j());g.lineTo(x1+Z*.12+j(),y0+drift(x1)+j());g.lineTo(x1+Z*.1+j(),y1+drift(x1)+j());g.lineTo(x0-Z*.1+j(),y1+drift(x0)+j());g.closePath();g.fill();g.restore()};
+  // neighbouring words with the same value, as one stretch: [{v,x0,x1,st}]
+  const stretches=(ws,of)=>{const out=[];for(const w of ws){const v=of(w.st),l=out[out.length-1];if(l&&l.v===v&&l.st.color===w.st.color)l.x1=w.x+w.w;else out.push({v,x0:w.x,x1:w.x+w.w,st:w.st})}return out.filter(s=>s.v&&s.v!=="none")};
+  const underlines=(ws,base,Z,drift)=>{for(const s of stretches(ws,t=>t.underline))for(let k=0;k<(s.v==="double"?2:1);k++)
+    handLine(s.x0,base+Z*(.2+k*.14)+drift(s.x0),s.x1,base+Z*(.2+k*.14)+drift(s.x1)+N()*2,Z*(s.st.marker?.055:.04),colOf(s.st.color),.4)};
   const heading=(b,firstH,nextH,boldK)=>{ // draws a (possibly wrapped) heading in the given style
-    const st=styleOf(b.t,b.line),sz=fit(S*(+st.size||1)),sc=st.case==="smallcaps",col=colOf(st.color),mk=MKH&&st.marker!==false;
+    const st=styleOf(b.t,b.line),sz=fit(S*(+st.size||1)),sc=st.case==="smallcaps",col=colOf(st.color),mk=MKH&&st.marker!==false,wm=MARKS[b.line]?.w,own=!!(wm||st.hl||st.strike);let wi=0;
     weigh(st,mk);
     headLines(caseOf(b.text,st.case),sz,sc).forEach((ln,k)=>{
       if(k)need(LH*nextH);
-      const w=richW(ln,sz,sc),x0=st.align==="center"?(W-w)/2:st.align==="right"?TR-w:(k?TL:TL+S*(+st.indent||0));
+      const ws=tokens(ln).map(s=>{const i=wi++,t=wm?.[i]?{...st,...wm[i]}:st,z=wm?.[i]?fit(S*(+t.size||1)):sz;return{i,s,st:t,z,w:richW(s,z,sc)}});
+      const w=own?ws.reduce((a,t,k)=>a+t.w+(k?adv(" ",sz):0),0):richW(ln,sz,sc),x0=st.align==="center"?(W-w)/2:st.align==="right"?TR-w:(k?TL:TL+S*(+st.indent||0));
       const base=onLine(.86),drift=lineDrift(),xs=x0+N()*S*(st.align==="center"?.3:.15);
+      if(own){let x=xs;ws.forEach((t,k)=>{const m=MKH&&t.st.marker!==false,c=colOf(t.st.color);if(k)x+=adv(" ",sz);t.x=x;weigh(t.st,m);
+          x=writeRich(t.s,x,base,t.z,{col:c,bold:BW*boldK,sc,mk:m,drift});t.w=x-t.x;if(t.st.strike)scribble(t.x,x,base+drift(t.x),t.z,c)});
+        weigh(st,mk);underlines(ws,base,sz,drift);for(const s of stretches(ws,t=>t.hl))highlight(s.x0,s.x1,base,sz,drift,s.v);
+        hit(b.t,b,x0,y+LH*.05,x-x0,LH,ws.map(t=>({i:t.i,x:t.x,w:t.w})));y+=snap?LH:LH*(k?nextH:firstH)+(st.underline==="double"?S*.15:0);return}
       const xe=writeRich(ln,xs,base,sz,{col,bold:BW*boldK,sc,mk,drift});
-      hit(b.t,b,x0,y+LH*.05,w,LH);
+      {let x=xs;const f=(xe-xs)/(w||1);hit(b.t,b,x0,y+LH*.05,w,LH,ws.map(t=>{const p={i:t.i,x,w:t.w*f};x+=(t.w+adv(" ",sz))*f;return p}))}
       if(st.underline&&st.underline!=="none"){const uy=base+S*.2;handLine(xs,uy+drift(xs),xe,uy+drift(xe)+N()*2,S*(mk?.06:.04),col,.5);if(st.underline==="double")handLine(xs,uy+S*.17+drift(xs),xe,uy+S*.17+drift(xe)+N()*2,S*(mk?.05:.035),col,.5)}
       y+=snap?LH:LH*(k?nextH:firstH)+(st.underline==="double"?S*.15:0);
     });
@@ -105,12 +116,15 @@ export function render(rs=1){
     if(b.t==="eq"){eqGroup.push(b);prev="eq";continue}
     if(b.t==="p"){
       const st=styleOf("body",b.line),Z=fit(S*(+st.size||1)),lh=snap?LH:LH*Math.max(1,+st.size||1),col=colOf(st.color),pm=MKH&&!!st.marker;weigh(st,pm);
+      const wm=MARKS[b.line]?.w,ownU=!!wm&&Object.values(wm).some(w=>"underline"in w);
       let hlOn=false;
-      const toks=tokens(b.text).map(s0=>{
+      const toks=tokens(b.text).map((s0,i)=>{
         let s=s0,hl=hlOn;
         if(s.startsWith("==")){s=s.slice(2);hl=true;hlOn=true}
         if(s.endsWith("==")||/==[.,;:!?)]*$/.test(s)){s=s.replace(/==([.,;:!?)]*)$/,"$1");hlOn=false}
-        const tk=mk(s);tk.hl=hl||!!st.hl;return tk});
+        const tk=mk(s),o=wm?.[i];tk.i=i;tk.st=st;tk.z=Z;tk.col=col;tk.mk=pm;
+        if(o){tk.st={...st,...o};tk.own=true;tk.z=fit(S*(+tk.st.size||1));tk.col=colOf(tk.st.color);tk.mk=MKH&&!!tk.st.marker}
+        tk.hl=tk.st.hl??hl;tk.cross=!!tk.st.strike;return tk});
       function mk(s){
         if(/\$[^$]+\$/.test(s))return{rich:true,s};
         if(s.startsWith("~~"))return{strike:true,s:s.slice(2,-2)};
@@ -121,41 +135,45 @@ export function render(rs=1){
       const bst=LAYOUT.bullets.style,bInd=b.bullet&&bst!=="margin-dot"?Z*1.15:0;
       const sp=adv(" ",Z)*(+LAYOUT.body.wordGap||1.25),maxW=TR-TL-bInd;
       const lines=[];let cur=[],cw=0;
-      for(const tk of toks){const w=tokW(tk,Z);if(cur.length&&cw+sp+w>maxW){lines.push({toks:cur,w:cw});cur=[];cw=0}cur.push(tk);cw+=(cur.length>1?sp:0)+w}
+      for(const tk of toks){const w=tokW(tk,tk.z);if(cur.length&&cw+sp+w>maxW){lines.push({toks:cur,w:cw});cur=[];cw=0}cur.push(tk);cw+=(cur.length>1?sp:0)+w}
       if(cur.length)lines.push({toks:cur,w:cw,last:true});
       if(prev==="h2"||prev==="h3")skip(.05);
       lines.forEach((L,li)=>{
         let mA=0,mD=0;for(const tk of L.toks)if(tk.rich)for(const p of richParts(tk.s))if(isMath(p)){const bx=box(parseTex(p.slice(1,-1)),Z,col);mA=Math.max(mA,bx.a);mD=Math.max(mD,bx.d)}
+        if(!snap)for(const tk of L.toks)if(tk.z>Z)mA=Math.max(mA,Z*.85+(tk.z-Z)*.9); // a bigger word needs a taller line
         const exT=snap?Math.max(0,Math.ceil((mA-lh*.85)/lh))*lh:Math.max(0,mA-Z*.85),exB=snap?Math.max(0,Math.ceil((mD-lh*.62)/lh))*lh:Math.max(0,mD-Z*.3);
         need(lh+exT+exB);y+=exT;const base=snap?onLine(.8):y+lh*.8,drift=lineDrift();
         let gap=sp;
-        if(val("justify")&&!L.last&&L.toks.length>1){const ex=(maxW-L.w)/(L.toks.length-1);if(ex<sp*2.2)gap=sp+ex}
+        const side=st.align==="center"?.5:st.align==="right"?1:0,off=side*Math.max(0,maxW-L.w);
+        if(val("justify")&&!side&&!L.last&&L.toks.length>1){const ex=(maxW-L.w)/(L.toks.length-1);if(ex<sp*2.2)gap=sp+ex}
         if(b.bullet&&li===0){const by=base-Z*.3+drift(TL);
           if(bst==="margin-dot"||bst==="dot"){g.fillStyle=rgba(col,.92);g.beginPath();g.arc((bst==="dot"?TL+Z*.35:TL-Z*1.25)+N()*3,by,Z*.085,0,7);g.fill()}
           else if(bst==="dash")handLine(TL+Z*.1,by,TL+Z*.65,by+N()*1.5,Z*.05,col,.2);
           else if(bst==="arrow")symbol("→",TL-Z*.05,base+drift(TL),Z*.95,col,0);
           else if(bst==="star")symbol("*",TL+Z*.05,base+Z*.18+drift(TL),Z*1.1,col,0);}
-        let x=TL+bInd+N()*Z*.12*P.m;
-        let hlStart=null;
-        const hlEnd=(xe)=>{if(hlStart==null)return;const y0=base-Z*.72,y1=base+Z*.18,j=()=>N()*Z*.06;
-          g.save();g.globalCompositeOperation="destination-over";g.fillStyle=HL;g.beginPath();
-          g.moveTo(hlStart-Z*.12+j(),y0+drift(hlStart)+j());g.lineTo(xe+Z*.12+j(),y0+drift(xe)+j());g.lineTo(xe+Z*.1+j(),y1+drift(xe)+j());g.lineTo(hlStart-Z*.1+j(),y1+drift(hlStart)+j());g.closePath();g.fill();g.restore();hlStart=null};
+        let x=TL+bInd+off+N()*Z*.12*P.m;
+        let hlStart=null,hlCol;const words=[];
+        const hlEnd=xe=>{if(hlStart==null)return;highlight(hlStart,xe,base,Z,drift,hlCol);hlStart=null};
         const xs=x,top=y;
         L.toks.forEach((tk,k)=>{
           if(k)x+=gap*(1+N()*.18*P.m);
-          if(tk.hl&&hlStart==null)hlStart=x;
-          if(!tk.hl&&hlStart!=null)hlEnd(x-gap);
+          if(hlStart!=null&&(!tk.hl||tk.hl!==hlCol))hlEnd(x-gap);
+          if(tk.hl&&hlStart==null){hlStart=x;hlCol=tk.hl}
+          const from=x;
           const fin=()=>{if(tk.hl&&(k===L.toks.length-1))hlEnd(x)};
-          try{drawTok()}finally{fin()}
-          function drawTok(){
-          if(tk.rich){x=writeRich(tk.s,x,base,Z,{col,drift,mk:pm});return}
-          if(tk.strike){const x0=x;x=write(tk.s,x,base,Z,{col,drift,mk:pm});scribble(x0,x,base+drift(x0),Z,col);return}
-          if(tk.wrong){const x0=x;x=write(tk.wrong,x,base,Z,{col,drift,mk:pm});scribble(x0-3,x+3,base+drift(x0),Z,col);x+=adv(" ",Z)}
-          x=write(tk.s,x,base,Z,{col,drift,mk:pm});
+          if(tk.own)weigh(tk.st,tk.mk);
+          try{drawTok();if(tk.cross)scribble(from,x,base+drift(from),tk.z,tk.col)}finally{fin()}
+          if(tk.own)weigh(st,pm);words.push({i:tk.i,x:from,w:x-from,st:tk.st});
+          function drawTok(){const{z:Z,col,mk}=tk;
+          if(tk.rich){x=writeRich(tk.s,x,base,Z,{col,drift,mk});return}
+          if(tk.strike){const x0=x;x=write(tk.s,x,base,Z,{col,drift,mk});scribble(x0,x,base+drift(x0),Z,col);return}
+          if(tk.wrong){const x0=x;x=write(tk.wrong,x,base,Z,{col,drift,mk});scribble(x0-3,x+3,base+drift(x0),Z,col);x+=adv(" ",Z)}
+          x=write(tk.s,x,base,Z,{col,drift,mk});
           }
         });
-        if(st.underline==="single"||st.underline==="double"){handLine(xs,base+Z*.2+drift(xs),x,base+Z*.2+drift(x)+N()*2,Z*(pm?.055:.04),col,.5);if(st.underline==="double")handLine(xs,base+Z*.33+drift(xs),x,base+Z*.33+drift(x)+N()*2,Z*.035,col,.5)}
-        hit("body",b,xs,top-exT,x-xs,lh+exT+exB);
+        if(ownU)underlines(words,base,Z,drift);
+        else if(st.underline==="single"||st.underline==="double"){handLine(xs,base+Z*.2+drift(xs),x,base+Z*.2+drift(x)+N()*2,Z*(pm?.055:.04),col,.5);if(st.underline==="double")handLine(xs,base+Z*.33+drift(xs),x,base+Z*.33+drift(x)+N()*2,Z*.035,col,.5)}
+        hit("body",b,xs,top-exT,x-xs,lh+exT+exB,words.map(({i,x,w})=>({i,x,w})));
         y+=lh+exB;
       });
       skip(.12);prev="p";continue;

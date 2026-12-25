@@ -1,4 +1,4 @@
-// Every choice in the Style tab, and a check that loaded settings only contain valid ones.
+// Every choice in the sections about the look, and a check that loaded settings only contain valid ones.
 import{SETTINGS,DEFAULTS}from"../engine/config.js";
 export const LOOKLIST=[["clean","Scanner app","#fbfbf9"],["warm","Warm paper","#f1e9d4"],["magic","Magic colour","#ffffff"],["gray","Photocopy","#e9e9e9"],["bw","Black & white","#ffffff"],["photo","Phone photo","linear-gradient(135deg,#f0ede6,#b9b4a8)"],["none","Digital","#ffffff"]];
 export const INKLIST=[["black","Black"],["blue","Blue"],["red","Red"],["green","Green"],["purple","Purple"],["brown","Brown"],["pencil","Pencil"]];

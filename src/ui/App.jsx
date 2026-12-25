@@ -1,15 +1,17 @@
-import{useEffect}from"react";
+import{useEffect,useMemo}from"react";
 import{useApp,get,set}from"../app/store.js";
 import{saveNow,openLast}from"../app/projects.js";
 import{loadProfile}from"../app/profile.js";
 import{draw}from"../app/preview.js";
 import{exportPdf}from"../app/files.js";
-import{pasteFigure}from"../app/figures.js";
+import{pasteFigure,figLines}from"../app/figures.js";
+import{FIGS}from"../engine/figures.js";
 import{checkUpdate}from"../app/updates.js";
 import Header from"./Header.jsx";
-import Side from"./Side.jsx";
+import Rail from"./Rail.jsx";
+import Panel from"./Panel.jsx";
 import Viewer from"./Viewer.jsx";
-import StatusBar from"./StatusBar.jsx";
+import Toast from"./Toast.jsx";
 import Settings from"./settings/Settings.jsx";
 import FontPreview from"./settings/FontPreview.jsx";
 import AskDialog from"./AskDialog.jsx";
@@ -32,8 +34,11 @@ export default function App(){
     document.addEventListener("keydown",onKey);document.addEventListener("paste",pasteFigure);start();
     return()=>{document.removeEventListener("keydown",onKey);document.removeEventListener("paste",pasteFigure)};
   },[]);
+  const text=useApp(s=>s.text);useApp(s=>s.figVer);
+  const figs=useMemo(()=>figLines(text),[text]),missing=figs.filter(f=>!FIGS[f.id]).length;
   return <>
-    <div className="app"><Header/><main className="work"><Side/><Viewer/></main><StatusBar/></div>
+    <div className="app"><Rail missing={missing}/><div className="shell"><Header/><main className="work"><Panel figs={figs}/><Viewer/></main></div></div>
+    <Toast/>
     {settingsOpen&&<Settings/>}
     {fontPreview&&<FontPreview id={fontPreview} key={fontPreview}/>}
     {ask&&<AskDialog {...ask}/>}
