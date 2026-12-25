@@ -1,5 +1,5 @@
 .work{display:flex;min-height:0;position:relative}
-.side{display:flex;flex:none;width:min(400px,38vw);min-height:0;background:var(--panel);border-right:1px solid var(--line)}
+.side{display:flex;flex:none;width:min(400px,38vw);min-height:0;background:var(--surface);border-right:1px solid var(--line)}
 .panel{flex:1;display:flex;flex-direction:column;min-height:0}
 .panel>header{display:flex;align-items:center;gap:8px;padding:12px 10px 6px 18px}
 .panel h2{margin:0;font:400 25px/1.15 PHand}
@@ -23,7 +23,7 @@
 .look{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:0;border:0;background:none;cursor:pointer;font-size:12px;font-weight:500;color:var(--mute);text-align:center}
 .look i{position:relative;display:block;aspect-ratio:4/3;border-radius:8px;border:1px solid var(--line);box-shadow:var(--sh-xs);overflow:hidden}
 .look i::after{content:"";position:absolute;left:22%;right:18%;top:36%;bottom:16%;background:repeating-linear-gradient(transparent 0 6px,rgba(30,30,40,.42) 6px 7.2px)}
-.look i::before{content:"";position:absolute;left:22%;right:30%;top:22%;height:4px;border-radius:2px;background:rgba(42,70,196,.7)}
+.look i::before{content:"";position:absolute;left:22%;right:30%;top:22%;height:4px;border-radius:2px;background:rgba(42,70,170,.7)}
 .look[data-v=bw] i::before,.look[data-v=gray] i::before{background:rgba(30,30,30,.75)}
 .look:hover{color:var(--ink)}
 .look:hover i{border-color:var(--line2)}
@@ -60,12 +60,12 @@
 .viewer{container:desk/inline-size;position:relative;flex:1;display:flex;min-height:0;background-color:var(--desk);background-image:linear-gradient(var(--mat) 1px,transparent 1px),linear-gradient(90deg,var(--mat) 1px,transparent 1px);background-size:32px 32px}
 .pages{--k:.5;flex:1;min-height:0;overflow:auto;padding:28px 20px 170px;display:flex;flex-direction:column;align-items:center;gap:20px}
 .page{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;user-select:none;-webkit-user-select:none}
-.page canvas{display:block;height:auto;background:#fff;cursor:text;box-shadow:0 1px 2px rgba(10,30,22,.25),0 14px 30px -12px rgba(10,30,22,.45)}
+.page canvas{display:block;height:auto;background:#fff;cursor:text;box-shadow:0 1px 2px rgba(20,26,38,.25),0 14px 30px -12px rgba(20,26,38,.45)}
 .pages.dragging{cursor:text}
-.pick{position:absolute;pointer-events:none;border-radius:3px;background:rgba(20,130,100,.24);mix-blend-mode:multiply}
+.pick{position:absolute;pointer-events:none;border-radius:3px;background:rgba(105,128,178,.36);mix-blend-mode:multiply}
 .pfoot{display:flex;align-items:center;justify-content:center;gap:6px;height:30px}
-.pfoot small{color:light-dark(#365348,#8ba79b);font-size:12.5px;font-variant-numeric:tabular-nums}
-.pfoot .btn{color:light-dark(#365348,#8ba79b);opacity:0;transition:opacity .15s}
+.pfoot small{color:light-dark(#2a313d,#9da9c1);font-size:12.5px;font-variant-numeric:tabular-nums}
+.pfoot .btn{color:light-dark(#2a313d,#9da9c1);opacity:0;transition:opacity .15s}
 .page:hover .pfoot .btn,.pfoot .btn:focus-visible{opacity:1}.pfoot .btn:hover{color:var(--ink);background:var(--panel)}
 @media(hover:none){.pfoot .btn{opacity:1}}
 @media(max-width:820px){.side{position:absolute;inset:0 auto 0 0;z-index:12;width:min(400px,88%);box-shadow:var(--sh-pop)}.rail{width:56px;padding:0 6px 8px}.rail .ri{padding:0 12px}.rail .brand{padding-left:5px}}

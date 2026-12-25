@@ -8,7 +8,7 @@
 .path button:hover{background:var(--hover)}
 .path i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--line2);font:600 12.5px var(--sans)}.path i .i{width:14px;height:14px}
 .path .done i{background:var(--acc-soft);border-color:transparent;color:var(--acc-ink)}
-.path [aria-current]{color:var(--ink)}.path [aria-current] i{background:var(--acc-btn);border-color:var(--acc-btn);color:#fff}
+.path [aria-current]{color:var(--ink)}.path [aria-current] i{background:var(--acc-btn);border-color:var(--acc-btn);color:var(--on-acc)}
 .sheet{padding:14px 20px;border:1px solid var(--line);border-radius:10px;background:#fdfdfb;color:#1937a5;font:26px/1.35 PHand}
 .sheet p{margin:0;word-spacing:14px}
 .tips{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;line-height:1.5}
@@ -29,5 +29,5 @@
 .fname{margin:6px 0;font-size:12.5px;color:var(--mute)}
 .letters button{display:grid;place-items:center;height:48px;border:0;background:#fff;color:#1d1d24;font-size:28px;line-height:1;box-shadow:inset -1px -1px 0 #e4e4e7;cursor:pointer}
 .letters button:hover{background:#eef2ff}.letters button[aria-pressed=true]{background:#fee2e2;color:#dc262680;text-decoration:line-through}
-.setup .foot{position:sticky;bottom:-24px;margin:auto 0 -24px;padding:14px 0 18px;background:var(--panel);border-top:1px solid var(--line)}
+.setup .foot{position:sticky;bottom:-24px;margin:auto 0 -24px;padding:14px 0 18px;background:light-dark(#eff0f0,#2f3745);border-top:1px solid var(--line)}
 @media(max-width:680px){.path button{font-size:11px}.tune{grid-template-columns:1fr}.dropz{flex-wrap:wrap}}
