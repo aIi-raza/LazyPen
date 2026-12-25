@@ -7,6 +7,7 @@ import{exportPdf}from"../app/files.js";
 import{pasteFigure,figLines}from"../app/figures.js";
 import{FIGS}from"../engine/figures.js";
 import{checkUpdate}from"../app/updates.js";
+import{endSplash}from"../app/splash.js";
 import Header from"./Header.jsx";
 import Rail from"./Rail.jsx";
 import Panel from"./Panel.jsx";
@@ -23,7 +24,7 @@ let started=false;
 async function start(){
   if(started)return;started=true;
   try{await Promise.all([document.fonts.load("40px PHand"),document.fonts.load("40px PGreek","αβ")])}catch(e){}
-  await loadProfile();await openLast();
+  try{await loadProfile();await openLast()}finally{endSplash()}
   if(get().prefs.updates)setTimeout(()=>checkUpdate(false),2500);
 }
 

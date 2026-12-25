@@ -9,7 +9,7 @@ export default function Rail({missing}){
   const tab=useApp(s=>s.tab),{panel,rail}=useApp(s=>s.prefs),ready=useApp(s=>s.ready);
   const Item=({id,icon,label,on,run,dot,...rest})=><button type="button" id={id} className="ri" title={rail?undefined:label} aria-label={label} onClick={run} {...rest} data-on={on||undefined}><Icon name={icon}/><span>{label}</span>{dot>0&&<em id="figBadge" title={`${dot} without a picture yet`}>{dot}</em>}</button>;
   return <nav className={"rail"+(rail?" wide":"")} aria-label="Sections">
-    <div className="brand"><b><Icon name="pen-line"/></b><span>LazyPen</span></div>
+    <div className="brand"><svg className="logo" aria-hidden="true"><use href="#logo"/></svg><span>LazyPen</span></div>
     <div className="rlist">{SECTIONS.map(s=><div key={s.id}>{s.group&&<p className="rg">{s.group}</p>}
       {Item({id:"nav-"+s.id,icon:s.icon,label:s.label,on:panel&&tab===s.id,"aria-expanded":panel&&tab===s.id,dot:s.id==="figs"?missing:0,run:()=>panel&&tab===s.id?setPref("panel",false):go(s.id)})}</div>)}</div>
     <div className="rlist end">

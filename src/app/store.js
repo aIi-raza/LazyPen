@@ -17,7 +17,7 @@ let state={
   ask:null,fontPreview:null,
   status:"Ready.",progress:0,stats:"",pageCount:0,stale:false,
   zoom:ls.get("hs-zoom")||"fit",
-  prefs:{theme:"system",preview:"balanced",auto:true,dpi:"150",q:"0.8",updates:true,panel:true,rail:false,...prefs}, // per computer, not per project
+  prefs:{theme:"system",preview:"balanced",auto:true,dpi:"150",q:"0.8",updates:true,panel:true,rail:false,splash:true,...prefs}, // per computer, not per project
   update:null,updateMsg:""
 };
 const subs=new Set();

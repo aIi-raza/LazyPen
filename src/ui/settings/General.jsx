@@ -10,6 +10,7 @@ export default function General(){
     <header><h3>General</h3><p className="hint">Appearance, speed and your saved data.</p></header>
     <div className="sect"><h3>Theme</h3>
       <div className="seg" role="radiogroup" aria-label="Theme" id="themeSeg">{THEMES.map(([v,icon,t])=><button key={v} type="button" role="radio" aria-checked={p.theme===v} onClick={()=>setPref("theme",v)}><Icon name={icon}/>{t}</button>)}</div>
+      <div style={{marginTop:8}}><Check id="prefSplash" label="Show the sleeping cat when LazyPen opens" checked={p.splash!==false} onChange={v=>setPref("splash",v)}/></div>
     </div>
     <div className="sect"><h3>Performance</h3>
       <div className="grid"><label className="wide">Preview quality<Select id="prefPreview" value={p.preview} onChange={v=>{setPref("preview",v);draw()}} options={[["fast","Fast, lightest on the laptop"],["balanced","Balanced (recommended)"],["sharp","Sharp, slower"]]}/></label></div>
