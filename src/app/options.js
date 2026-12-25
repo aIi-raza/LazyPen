@@ -4,7 +4,9 @@ export const LOOKLIST=[["clean","Scanner app","#fbfbf9"],["warm","Warm paper","#
 export const OPTIONS={
   scan:LOOKLIST,
   pageSize:[["a4","A4"],["letter","US Letter"],["legal","US Legal"]],
-  paper:[["margin","Plain with margin"],["plain","Plain"],["ruled","Ruled"]],
+  paper:[["plain","Plain"],["ruled","Lined"],["grid","Graph (squares)"],["dots","Dotted"]],
+  margins:[["left","Left side"],["both","Both sides"],["none","None"]],
+  lineGap:[["7","Narrow (7 mm)"],["8","Normal (8 mm)"],["9","Wide (9 mm)"],["10","Extra wide (10 mm)"]],
   bodyInk:[["black","Black pen"],["blue","Blue pen"]],
   headInk:[["blue","Blue"],["black","Black"],["green","Green"],["red","Red"]],
   hlColor:[["yellow","Yellow"],["green","Green"],["pink","Pink"],["orange","Orange"]],
@@ -14,8 +16,10 @@ export const OPTIONS={
   smudge:[["0","None"],["1","Rare"],["2","A few"]]
 };
 export const RANGES={size:[36,60,1],mess:[0,2,.05]};
+// Before LazyPen 4.4 the margin line was part of the paper type
+export const migrate=s=>!s||s.margins!=null||s.paper==null?{...s}:{...s,paper:s.paper==="margin"?"plain":s.paper,margins:s.paper==="plain"?"none":"left"};
 export function cleanSettings(s){
-  const out={...DEFAULTS};
+  s=migrate(s);const out={...DEFAULTS};
   for(const k of SETTINGS){let v=s?.[k];if(v==null)continue;
     if(k==="bleed"&&typeof v==="boolean")v=v?"back":"off"; // older projects
     if(typeof DEFAULTS[k]==="boolean"){out[k]=!!v;continue}

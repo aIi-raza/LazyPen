@@ -3,7 +3,7 @@ import{get,set,ls,ask,say}from"./store.js";
 import DB from"./db.js";
 import{DEFAULTS,SETTINGS,SALT,setSalt}from"../engine/config.js";
 import{seed,setSeed}from"../engine/random.js";
-import{cleanSettings}from"./options.js";
+import{cleanSettings,migrate}from"./options.js";
 import{syncFigs,packFigs,unpackFigs,useFigs}from"./figures.js";
 import{draw,later}from"./preview.js";
 import{validProfile,applyProfile,freshProfile}from"./profile.js";
@@ -13,7 +13,7 @@ import{SAMPLE}from"./texts.js";
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const newSeed=()=>(Math.random()*1e9)|0;
 const newest=list=>[...list].sort((a,b)=>b.updated-a.updated)[0];
-export const newProject=(name,text,settings)=>({id:uid(),name,text,settings:settings||{...DEFAULTS,...(get().profile?.defaults||{})},seed:newSeed(),figs:{},updated:Date.now()});
+export const newProject=(name,text,settings)=>({id:uid(),name,text,settings:settings||{...DEFAULTS,...migrate(get().profile?.defaults)},seed:newSeed(),figs:{},updated:Date.now()});
 
 /* ---------- editing ---------- */
 let saveT;
@@ -89,7 +89,7 @@ export async function openLast(){
   let projects=await DB.all();
   if(!projects.length){ // first run: bring over the old single-document version if present
     let old={};try{old=JSON.parse(ls.get("hs-settings")||"{}")}catch(e){}
-    const p=newProject("Assignment 1",ls.get("hs-text")??SAMPLE,{...DEFAULTS,...(get().profile.defaults||{}),...Object.fromEntries(Object.entries(old).filter(([k])=>SETTINGS.includes(k)))});
+    const p=newProject("Assignment 1",ls.get("hs-text")??SAMPLE,{...DEFAULTS,...migrate(get().profile.defaults),...migrate(Object.fromEntries(Object.entries(old).filter(([k])=>SETTINGS.includes(k))))});
     projects=[p];await DB.put(p);
   }
   set({projects});const want=ls.get("hs-current");await openProject(projects.find(p=>p.id===want)||newest(projects));

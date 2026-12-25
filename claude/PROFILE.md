@@ -51,7 +51,7 @@ Fill only what differs from the defaults (shown in **bold**). Sizes are multiple
 - `indent` moves a left-aligned heading into the margin (negative) or inwards (positive), in text-size units.
 
 Also set `defaults` (applied to new projects): `nameblock` (lines joined with `\n`),
-`bodyInk` (`black` | `blue`), `headInk` (`blue` | `black` | `green` | `red`).
+`paper` (`plain` | `ruled` | `grid` | `dots`), `margins` (`left` | `both` | `none`), `lineGap` (`7` | `8` | `9` | `10`, mm between lines on printed paper), `bodyInk` (`black` | `blue`), `headInk` (`blue` | `black` | `green` | `red`).
 
 ## 3. Their LLM prompt
 

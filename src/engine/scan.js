@@ -21,16 +21,29 @@ export const LOOKS={
   bw:{paper:"#ffffff",edge:"rgba(236,236,236,1)",grain:.05,blot:.03,bleed:.03,lift:0,filter:"grayscale(1) contrast(2.1) brightness(1.12)"},
   none:null
 };
+// what is printed on the empty sheet: lines, squares or dots, and margin lines. Drawn past the edges so the tilt shows no gaps.
+function printPaper(o,paper,G){
+  const bw=val("scan")==="bw"; // strong contrast would erase the usual pale lines
+  const E=40,line=(x1,y1,x2,y2)=>{o.moveTo(x1,y1);o.lineTo(x2,y2)};
+  o.beginPath();
+  if(paper==="ruled"){o.strokeStyle=bw?"rgba(95,95,95,.72)":"rgba(120,160,215,.5)";o.lineWidth=2.2;for(let y=G.TOP+G.LH;y<H-70;y+=G.LH)line(-E,y,W+E,y);o.stroke()}
+  else if(paper==="grid"){o.strokeStyle=bw?"rgba(95,95,95,.68)":"rgba(120,165,205,.38)";o.lineWidth=1.7;
+    for(let y=G.TOP%G.sq-G.sq;y<H+E;y+=G.sq)line(-E,y,W+E,y);for(let x=-G.sq;x<W+E;x+=G.sq)line(x,-E,x,H+E);o.stroke()}
+  else if(paper==="dots"){o.fillStyle=bw?"rgba(60,60,60,.8)":"rgba(105,120,145,.6)";
+    for(let y=G.TOP%G.sq;y<H+E;y+=G.sq)for(let x=0;x<W+E;x+=G.sq){o.moveTo(x+2.6,y);o.arc(x,y,2.6,0,7)}o.fill()}
+  const m=val("margins");if(m==="none")return;
+  o.strokeStyle=bw?"rgba(90,90,90,.75)":paper==="ruled"?"rgba(215,90,100,.55)":"rgba(140,150,170,.55)";o.lineWidth=3;o.beginPath();
+  line(G.ML,-E,G.ML,H+E);if(m==="both")line(G.MR,-E,G.MR,H+E);o.stroke();
+}
 // sc = output scale: ~0.5 for the on-screen preview, 0.75-1 for export
 export function finish(ink,pi,all,sc=1){
   const mode=val("scan"),L=LOOKS[mode],paper=val("paper"),G=geom();reseed("paper"+pi+(SALT[pi]||""));
   const mk=()=>{const c=document.createElement("canvas");c.width=Math.round(W*sc);c.height=Math.round(H*sc);return c};
   const out=mk(),o=out.getContext("2d");o.setTransform(sc,0,0,sc,0,0);
   o.fillStyle=L?L.paper:"#ffffff";o.fillRect(0,0,W,H);
-  if(paper==="margin"||paper==="ruled"){
-    o.strokeStyle=paper==="ruled"?"rgba(215,90,100,.55)":"rgba(140,150,170,.55)";o.lineWidth=3;o.beginPath();o.moveTo(G.ML,0);o.lineTo(G.ML+N()*2,H);o.stroke();
-    if(paper==="ruled"){o.strokeStyle="rgba(120,160,215,.45)";o.lineWidth=2.5;for(let yy=G.TOP+G.LH;yy<H-60;yy+=G.LH){o.beginPath();o.moveTo(0,yy);o.lineTo(W,yy);o.stroke()}}
-  }
+  const tilt=L?N()*.35*Math.PI/180:0; // imperfect scan alignment: the printed lines and the writing turn together
+  const tilted=draw=>{o.save();o.translate(W/2,H/2);o.rotate(tilt);o.translate(-W/2,-H/2);draw();o.restore()};
+  tilted(()=>printPaper(o,paper,G));
   if(!L){o.drawImage(ink,0,0,W,H);return label(out,pi)}
   // show-through. "back": the other side of the same sheet (pages 1-2, 3-4…), mirrored, as ink seeps through.
   // "below": one-sided pages; the next sheet faintly visible underneath, not mirrored.
@@ -39,13 +52,13 @@ export function finish(ink,pi,all,sc=1){
     o.save();o.globalAlpha=L.bleed*(bm==="back"?.95:.5);o.imageSmoothingQuality="high";
     if(bm==="back"){o.translate(W,0);o.scale(-1,1);o.drawImage(t,10+R()*8,-10+R()*6,W*(1+R()*.004),H)}else o.drawImage(t,R()*10-5,6+R()*8,W,H);
     o.restore()}
-  // ink: soften slightly (full-size output only), break up with grain, rotate a touch (imperfect scan alignment)
+  // ink: soften slightly (full-size output only), break up with grain
   const inkL=mk(),ix=inkL.getContext("2d");ix.setTransform(sc,0,0,sc,0,0);
   if(sc>=.9)ix.filter="blur(0.6px)";ix.drawImage(ink,0,0,W,H);ix.filter="none";
   ix.globalCompositeOperation="destination-out";ix.globalAlpha=.1;ix.drawImage(lowNoise(W,H,420,R,1),0,0,W,H);
   ix.globalAlpha=.16;ix.drawImage(lowNoise(W,H,60,R,1),0,0,W,H);
   if(L.inkWarm){ix.globalCompositeOperation="source-atop";ix.globalAlpha=.18;ix.fillStyle="#3a2a10";ix.fillRect(0,0,W,H)}
-  o.save();o.translate(W/2,H/2);o.rotate((N()*.35)*Math.PI/180);o.translate(-W/2,-H/2);o.drawImage(inkL,0,0,W,H);o.restore();
+  tilted(()=>o.drawImage(inkL,0,0,W,H));
   smudges(o,ink,pi,G);
   // paper grain + lighting
   o.save();o.globalCompositeOperation="multiply";

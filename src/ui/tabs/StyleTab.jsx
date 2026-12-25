@@ -8,6 +8,7 @@ export default function StyleTab(){
   const pick=(k,label,wide)=><label className={wide?"wide":undefined}>{label}<Select id={k} options={OPTIONS[k]} value={s[k]} onChange={v=>setSetting(k,v)}/></label>;
   const range=(k,label,show)=><label><span className="rv">{label} <b>{show}</b></span><Range id={k} min={RANGES[k][0]} max={RANGES[k][1]} step={RANGES[k][2]} value={s[k]} onChange={v=>setSetting(k,v)}/></label>;
   const check=(k,label)=><Check id={k} label={label} checked={s[k]} onChange={v=>setSetting(k,v)}/>;
+  const lined=s.paper!=="plain";
   return <>
     <div className="sect"><h3>Scan look</h3><p className="hint">How the finished pages look, as if scanned or photographed.</p>
       <div className="looks" id="looks" role="group" aria-label="Scan look">{LOOKLIST.map(([v,n,bg])=><button key={v} type="button" className="look" data-v={v} aria-pressed={s.scan===v} onClick={()=>setSetting("scan",v)}><i style={lookStyle(v,bg)}/>{n}</button>)}</div>
@@ -15,8 +16,11 @@ export default function StyleTab(){
     <div className="sect"><h3>Name block</h3><p className="hint">Shown on page 1. One item per line.</p>
       <textarea className="inp" id="nameblock" rows={3} aria-label="Name block" value={s.nameblock} onChange={e=>setSetting("nameblock",e.target.value)}/>
     </div>
-    <div className="sect"><h3>Paper and ink</h3>
-      <div className="grid">{pick("pageSize","Page size")}{pick("paper","Paper")}{pick("bodyInk","Body ink")}{pick("headInk","Heading ink")}{pick("hlColor","Highlighter")}{pick("bleed","Show-through from other pages",true)}</div>
+    <div className="sect"><h3>Paper</h3>{lined&&<p className="hint">The writing sits on the printed lines, so they set the spacing.</p>}
+      <div className="grid">{pick("paper","Type")}{pick("margins","Margin lines")}{pick("pageSize","Page size")}{lined&&pick("lineGap",s.paper==="ruled"?"Line spacing":"Two squares")}</div>
+    </div>
+    <div className="sect"><h3>Ink</h3>
+      <div className="grid">{pick("bodyInk","Body ink")}{pick("headInk","Heading ink")}{pick("hlColor","Highlighter")}{pick("bleed","Show-through from other pages",true)}</div>
     </div>
     <div className="sect"><h3>Handwriting</h3>
       <div className="grid">{range("size","Writing size",s.size)}{range("mess","Messiness",(+s.mess).toFixed(2).replace(/0$/,""))}{pick("marker","Headings")}{pick("mistakes","Crossed-out mistakes")}{pick("smudge","Smudges and eraser marks",true)}</div>

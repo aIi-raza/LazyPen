@@ -24,26 +24,32 @@ export function parseGraph(lines){
   G.type=/bar/i.test(G.type)?"bar":/scatter|point/i.test(G.type)?"scatter":"line";
   return G;
 }
-export function drawGraph(G,x0,y0,w,h,S,col){ // draws inside box (x0,y0,w,h); returns used height
+export function drawGraph(G,x0,y0,w,h,S,col,grid){ // draws inside box (x0,y0,w,h); returns used height. grid: {sq,y0,x} puts the axis and ticks on the printed lines, and with x also the bars
   if(!G.rows.length)return 0;
   const ls=S*.72,padL=S*2.1,padB=S*1.9,padT=S*1.1;
-  const ax=x0+padL,ay=y0+h-padB,aw=w-padL-S*1.2,ah=h-padB-padT;
+  let ax=x0+padL,ay=y0+h-padB,aw=w-padL-S*1.2,ah=h-padB-padT;
   const ns=Math.max(...G.rows.map(r=>r.length-1)),all=G.rows.flatMap(r=>r.slice(1));
   let lo=Math.min(0,...all),hi=Math.max(...all);if(hi===lo)hi=lo+1;
   const step=niceStep((hi-lo)/4);lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+  const n=G.rows.length;let slot=aw/n;
+  if(grid){const q=grid.sq,ticks=Math.round((hi-lo)/step);
+    ay=grid.y0+Math.floor((ay-grid.y0)/q+.01)*q;
+    ah=Math.max(1,Math.floor(ah/ticks/q))*q*ticks;
+    const spare=Math.max(0,Math.floor((ay-ah-padT-y0)/grid.row))*grid.row;ay-=spare;h-=spare; // no empty rows above
+    if(grid.x){ax=Math.round(ax/q)*q;const k=slot/q;slot=(k>=2?Math.floor(k/2)*2:k>=1?1:k)*q;aw=slot*n}}
   const Y=v=>ay-(v-lo)/(hi-lo)*ah;
   // axes
   handArrow(ax,ay+S*.1,ax,ay-ah-S*.6,S*.05,col,S);handArrow(ax-S*.1,ay,ax+aw+S*.6,ay,S*.05,col,S);
   for(let v=lo;v<=hi+1e-9;v+=step){const yy=Y(v);if(Math.abs(v-lo)>1e-9)handLine(ax-S*.15,yy,ax+S*.15,yy,S*.04,col,.2);
     const t=+v.toFixed(6)+"";write(t,ax-S*.3-runW(t,ls),yy+ls*.35,ls,{col})}
-  const n=G.rows.length,slot=aw/n,X=i=>ax+slot*(i+.5);
+  const X=i=>ax+slot*(i+.5);
   G.rows.forEach((r,i)=>{const t=String(r[0]),tw=runW(t,ls);handLine(X(i),ay-S*.15,X(i),ay+S*.15,S*.04,col,.2);write(t,X(i)-tw/2,ay+S*.95,ls,{col})});
   if(G.y)write(G.y,ax+S*.35,ay-ah-S*.25,ls*1.05,{col});
   if(G.x){const tw=runW(G.x,ls*1.05);write(G.x,ax+aw-tw+S*.4,ay+S*1.75,ls*1.05,{col})}
   for(let s=0;s<ns;s++){
     const vals=G.rows.map(r=>r[s+1]);
-    if(G.type==="bar"){const bw=slot*.62/ns;
-      vals.forEach((v,i)=>{if(v==null||isNaN(v))return;const bx=X(i)-slot*.31+s*bw,by=Y(v),bh=Y(Math.max(lo,0))-by;handRect(bx,by,bw*.92,bh,S*.045,col);
+    if(G.type==="bar"){const bw=(grid?.x?Math.max(1,Math.round(slot*.62/grid.sq/2))*2*grid.sq:slot*.62)/ns,off=bw*ns/2;
+      vals.forEach((v,i)=>{if(v==null||isNaN(v))return;const bx=X(i)-off+s*bw,by=Y(v),bh=Y(Math.max(lo,0))-by;handRect(bx,by,bw*.92,bh,S*.045,col);
         if(s%2===1||ns===1&&false){}else if(ns>1||true){const st=S*.28;for(let k=st;k<bw*.92+bh;k+=st){const xa=bx+Math.min(k,bw*.92),ya=by+Math.max(0,k-bw*.92),xb=bx+Math.max(0,k-bh),yb=by+Math.min(k,bh);if(s===0)stroke([[xa,ya],[xb,yb]],S*.025,col,.6)}}});
     }else{
       const pts=vals.map((v,i)=>[X(i),Y(v)]).filter(p=>!isNaN(p[1]));

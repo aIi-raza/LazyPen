@@ -59,7 +59,8 @@ Full list in the app's **Format guide** tab.
 - Show-through like real paper: the mirrored back of each sheet (written on both sides) or the faint sheet underneath
 - Figure photos cleaned into pen ink, kept in colour, or placed as is
 - Redo a single page, optional ink smudges and eraser marks
-- A4, US Letter and US Legal paper
+- Plain, lined, graph and dotted paper with margin lines on one side, both or none; the writing sits on the printed lines
+- A4, US Letter and US Legal sizes
 - Tells you when a new version is on GitHub
 - Projects saved locally, backups, light/dark theme, fast preview for long assignments
 - PDF (150/200 dpi) and JPG export

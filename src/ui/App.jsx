@@ -1,5 +1,5 @@
 import{useEffect}from"react";
-import{useApp,get,set,setPref}from"../app/store.js";
+import{useApp,get,set}from"../app/store.js";
 import{saveNow,openLast}from"../app/projects.js";
 import{loadProfile}from"../app/profile.js";
 import{draw}from"../app/preview.js";

@@ -3,8 +3,8 @@ export let W=1654,H=2339; // page size in px @ 200dpi (A4 by default)
 export const SIZES={a4:{w:1654,h:2339,mm:[210,297]},letter:{w:1700,h:2200,mm:[215.9,279.4]},legal:{w:1700,h:2800,mm:[215.9,355.6]}};
 export const INKS={black:[24,24,30],blue:[25,55,165],green:[20,110,60],red:[185,35,40]};
 export const HLS={yellow:"rgba(255,224,64,.55)",green:"rgba(120,230,120,.45)",pink:"rgba(255,140,190,.45)",orange:"rgba(255,170,70,.5)"};
-export const SETTINGS=["scan","paper","bodyInk","headInk","hlColor","size","mess","mistakes","marker","tired","penChange","justify","figFit","rowLines","bleed","nameblock","pageSize","smudge"];
-export const DEFAULTS={scan:"clean",paper:"margin",bodyInk:"black",headInk:"blue",hlColor:"yellow",size:"47",mess:"1",mistakes:"0",marker:"1",tired:true,penChange:true,justify:true,figFit:true,rowLines:false,bleed:"back",pageSize:"a4",smudge:"0",nameblock:"Your Name\nClass - Section\nRoll No."};
+export const SETTINGS=["scan","paper","bodyInk","headInk","hlColor","size","mess","mistakes","marker","tired","penChange","justify","figFit","rowLines","bleed","nameblock","pageSize","smudge","margins","lineGap"];
+export const DEFAULTS={scan:"clean",paper:"plain",margins:"left",lineGap:"8",bodyInk:"black",headInk:"blue",hlColor:"yellow",size:"47",mess:"1",mistakes:"0",marker:"1",tired:true,penChange:true,justify:true,figFit:true,rowLines:false,bleed:"back",pageSize:"a4",smudge:"0",nameblock:"Your Name\nClass - Section\nRoll No."};
 export let CFG={},HL=HLS.yellow;
 export const val=k=>CFG[k];
 export function configure(settings,text){CFG={...settings,text};HL=HLS[CFG.hlColor]||HLS.yellow;const p=SIZES[CFG.pageSize]||SIZES.a4;W=p.w;H=p.h}
@@ -26,7 +26,10 @@ export const DEFAULT_LAYOUT={
 export let LAYOUT=JSON.parse(JSON.stringify(DEFAULT_LAYOUT));
 export function mergeLayout(l){const out=JSON.parse(JSON.stringify(DEFAULT_LAYOUT));for(const k in l||{})if(out[k]&&typeof l[k]==="object")Object.assign(out[k],l[k]);return out}
 export function geom(){
-  const S=+val("size"),LH=Math.round(S*(+LAYOUT.body.lineHeight||1.3));
-  return{S,LH,ML:150,TL:185,TR:W-120,TOP:150,BOT:H-130};
+  // On lined, graph and dotted paper the printed lines set the spacing: one row of writing per line
+  // (two squares on graph paper). Row k sits on the line at TOP+(k+1)*LH.
+  const snap=val("paper")!=="plain",both=val("margins")==="both",LH0=(+val("lineGap")||8)*200/25.4;
+  const S=snap?Math.min(+val("size"),LH0*.9):+val("size"),LH=snap?LH0:Math.round(S*(+LAYOUT.body.lineHeight||1.3));
+  return{S,LH,snap,both,sq:LH/2,ML:150,MR:W-150,TL:185,TR:both?W-180:W-120,TOP:150,BOT:H-130+(snap?1:0)};
 }
 export const setLayout=l=>{LAYOUT=mergeLayout(l)};
