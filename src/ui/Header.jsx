@@ -33,7 +33,7 @@ function ProjectMenu(){
 function BackupHint(){ // only shows when something needs doing
   const b=useApp(s=>s.backup),late=useApp(s=>s.ready&&!s.backup.on&&!s.backup.paused&&isLate(s));
   if(!b.paused&&!b.error&&!late)return null;
-  return <button className="btn sm ghost" id="backupHint" onClick={b.paused||b.error?resumeBackup:canPick?()=>set({settingsOpen:true,settingsTab:"general"}):backup} title={b.error?"The backup file couldn't be written":b.paused?"The browser needs your OK again to write to your backup folder":"Your work is only in this browser. A backup keeps it safe."}><Icon name="archive"/>{b.error?"Backup failed":b.paused?"Turn backup on":"Back up"}</button>;
+  return <button className="btn sm ghost" id="backupHint" onClick={b.paused||b.error?resumeBackup:canPick?()=>{set({settingsOpen:true,settingsTab:"general"});setTimeout(()=>document.getElementById("autoBackup")?.scrollIntoView({block:"center"}),60)}:backup} title={b.error?"The backup file couldn't be written":b.paused?"The browser needs your OK again to write to your backup folder":"Your work is only in this browser. A backup keeps it safe."}><Icon name="archive"/>{b.error?"Backup failed":b.paused?"Turn backup on":"Back up"}</button>;
 }
 export default function Header(){
   const ready=useApp(s=>s.ready),dirty=useApp(s=>s.dirty),canUndo=useApp(s=>s.canUndo),canRedo=useApp(s=>s.canRedo);

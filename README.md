@@ -1,4 +1,6 @@
-# LazyPen ✍️
+<img src="docs/logo.png" width="96" alt="LazyPen logo: a sleeping cat with a pen nib for a tail">
+
+# LazyPen
 
 **Type your assignment — get scanned-looking pages in *your own* handwriting.**
 
@@ -27,8 +29,8 @@ hand-drawn graphs and flowcharts, highlighter, crossed-out words — then adds a
 
 1. Click **Copy AI prompt** (top right).
 2. In ChatGPT / Claude: paste the prompt, then attach or paste your assignment.
-3. Paste the answer into the **Content** tab.
-4. If it contains `[[figure: …]]`, draw that figure, take a photo and paste it in the **Figures** tab (Ctrl+V).
+3. Paste the answer into the **Text** section. You can also paste straight from Word or a website.
+4. If it contains `[[figure: …]]`, draw that figure, take a photo and paste it in the **Figures** section (Ctrl+V).
 5. **Download PDF.**
 
 ## Make it write like *you*
@@ -49,6 +51,7 @@ $$ x = \frac{-b}{2a} $$             → equation, = aligned     $$ \boxed{27} $$
 ```graph / ```flow                  → drawn for you           [[figure: …]]   → your own drawing
 ~~~
 
+You don't have to type these codes: the **Insert** button has a form for each of them.
 Full list in the app's **How to write** section.
 
 ## Features
@@ -56,6 +59,12 @@ Full list in the app's **How to write** section.
 - Your own fonts: several pen sets used at random per letter, a marker set for headings
 - Guided setup for your own handwriting: checks your photo and the finished file, and tells you what to do if something is wrong
 - Select words or lines on the page by dragging and format them: pen or marker, colour, thickness, size, underline, highlight, cross out, alignment. Turn a line into a heading or bullet, undo and redo, or change all similar items at once
+- Double-click a line on the page to type in it. Tables, equations, charts, flowcharts and code open in a form with a live preview
+- Insert button for tables, ready-made equations, charts, flowcharts, pictures, code and new pages
+- Smart paste: headings, bullets, tables, equations and highlights from ChatGPT, Word, Excel or a website become LazyPen's format
+- Fit to pages: asks for a number of pages and adjusts size and spacing a little, only as far as it looks natural
+- Your own paper: a photo of an empty notebook page becomes the paper, and the writing sits on its lines
+- Automatic backup to a folder you pick (Chrome and Edge), and a weekly reminder in other browsers
 - Ready-made styles, and your own saved ones
 - Profiles: layout, fonts, LLM prompt and format guide in one importable file
 - Scan looks: scanner app, warm paper, magic colour, photocopy, black & white, phone photo
@@ -65,7 +74,7 @@ Full list in the app's **How to write** section.
 - Plain, lined, graph and dotted paper with margin lines on one side, both or none; the writing sits on the printed lines
 - A4, US Letter and US Legal sizes
 - Tells you when a new version is on GitHub
-- Projects saved locally, backups, light/dark theme, fast preview for long assignments
+- Projects saved locally, light/dark theme, fast preview for long assignments
 - PDF (150/200 dpi) and JPG export
 
 ## Privacy

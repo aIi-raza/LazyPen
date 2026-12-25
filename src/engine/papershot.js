@@ -11,7 +11,8 @@ export function findSheet(d,w,h){
   const ext=[[1,1],[-1,1],[-1,-1],[1,-1]].map(([a,b])=>{let m=1e9,p;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(on[y*w+x]){const v=a*x+b*y;if(v<m){m=v;p=[x,y]}}return p}); // top left, top right, bottom right, bottom left
   let area=0;ext.forEach(([x,y],i)=>{const[a,b]=ext[(i+1)%4];area+=x*b-a*y});area=Math.abs(area)/2;
   if(n/area<.8||n/area>1.2)return null;
-  return ext.map(([x,y])=>[x/(w-1),y/(h-1)]);
+  const mx=ext.reduce((s,p)=>s+p[0],0)/4,my=ext.reduce((s,p)=>s+p[1],0)/4; // slightly inside, so no table shows at the edges
+  return ext.map(([x,y])=>[(mx+(x-mx)*.988)/(w-1),(my+(y-my)*.988)/(h-1)]);
 }
 // Straighten the sheet with these corners (in pixels) to a full page
 export function flatten(d,w,h,[a,b,c,e],W=PW,H=PH){
@@ -39,7 +40,10 @@ export function findLines(d,W=PW,H=PH){
   const row=new Float32Array(H);for(let y=2;y<H-2;y++){const v=strips.map(o=>Math.max(o[y-2],o[y-1],o[y],o[y+1],o[y+2])).sort((a,b)=>a-b);row[y]=v[S>>1]}
   let mean=0;for(const v of row)mean+=v;mean/=H;
   const comb=(gap,at)=>{let t=0,n=0;for(let y=at;y<H*.95;y+=gap){if(y<H*.05)continue;t+=row[Math.round(y)]||0;n++}return n?t/n:0};
-  let best={v:0};for(let gap=34;gap<=135;gap+=.25){for(let at=0;at<gap;at+=2){const v=comb(gap,at)-mean;if(v>best.v*(gap>best.gap*1.5?1.12:1))best={v,gap,at}}}
+  const search=(a,b,step,phase=2)=>{let best={v:-1};for(let gap=a;gap<=b;gap+=step(gap))for(let at=0;at<gap;at+=phase){const v=comb(gap,at)-mean;if(v>best.v)best={v,gap,at}}return best};
+  let best=search(34,135,g=>g/H*3); // steps small enough that the last line still fits
+  // every second or third line fits just as well as every line: take the closest lines that really fit
+  for(const n of[4,3,2]){const g=best.gap/n;if(g<30)continue;const b=search(g*.99,g*1.01,()=>g/H);if(b.v>best.v*.72){best=b;break}}
   if(!best.gap||best.v<1.2||best.v<mean*.8)return{gap:63,top:260,bottom:2200,left:185,right:1530,sure:false};
   for(let gap=best.gap-.4,b0=best;gap<=b0.gap+.4;gap+=.05)for(let at=b0.at-4;at<=b0.at+4;at+=.5){const v=comb(gap,(at+gap)%gap)-mean;if(v>best.v)best={v,gap,at:(at+gap)%gap}}
   let gap=best.gap;const seen=[];for(let y=best.at;y<H-20;y+=gap){const k=Math.round(y);let m=0;for(let q=-3;q<=3;q++)m=Math.max(m,row[k+q]||0);if(m>best.v*.45)seen.push(y)}
