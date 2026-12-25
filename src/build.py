@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble LazyPen.html (and index.html for GitHub Pages) from the files in src/.
+"""Assemble LazyPen.html from the files in src/. (index.html is a hand-written redirect to it.)
    python3 src/build.py [REPO_URL]"""
 import base64, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -26,8 +26,7 @@ parts = {
 }
 for k, v in parts.items():  # each placeholder appears once; replace in order so inserted code is never re-scanned
     assert t.count(k) == 1, (k, t.count(k)); i = t.index(k); t = t[:i] + v + t[i + len(k):]
-for name in ("LazyPen.html", "index.html"):
-    open(os.path.join(ROOT, name), "w", encoding="utf-8").write(t)
+open(os.path.join(ROOT, "LazyPen.html"), "w", encoding="utf-8", newline="\n").write(t)
 import json
 json.dump({"version": VERSION, "notes": open(os.path.join(HERE, "NOTES")).read().strip() if os.path.exists(os.path.join(HERE, "NOTES")) else ""}, open(os.path.join(ROOT, "version.json"), "w"))
-print(f"built LazyPen {VERSION}: LazyPen.html and index.html ({len(t)//1024} KB)")
+print(f"built LazyPen {VERSION}: LazyPen.html ({len(t)//1024} KB)")

@@ -560,16 +560,19 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 let cur=null,projects=[];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function snapshot(){readCfg();const s={};for(const k of SETTINGS)s[k]=CFG[k];
-  const figs={};for(const id in FIGS){figs[id]={png:FIGS[id]._png||(FIGS[id]._png=FIGS[id].toDataURL("image/png")),size:FIGSIZE[id]??75,orig:FIGORIG[id]||null,mode:FIGMODE[id]?.mode||"ink",str:FIGMODE[id]?.str??1}}
-  return{...cur,text:txt.value,settings:s,seed,salts:{...SALT},figs,updated:Date.now()}}
-let saveT;function changed(){$("saved").textContent="Unsaved changes";$("saved").dataset.s="dirty";clearTimeout(saveT);saveT=setTimeout(saveNow,900);later()}
+  const pack=f=>({png:f.im._png||(f.im._png=f.im.toDataURL("image/png")),size:f.size??75,orig:f.orig||null,mode:f.mode?.mode||"ink",str:f.mode?.str??1});
+  const figs={};for(const id in FIGS)figs[id]=pack(takeFig(id));
+  return{...cur,text:txt.value,settings:s,seed,salts:{...SALT},figs,figStash:figStash.map(f=>({desc:f.desc,...pack(f)})),updated:Date.now()}}
+let saveT;function changed(){syncFigs();$("saved").textContent="Unsaved changes";$("saved").dataset.s="dirty";clearTimeout(saveT);saveT=setTimeout(saveNow,900);later()}
 async function saveNow(){if(!cur)return;if(cur.mem)return;cur=snapshot();await DB.put(cur);const i=projects.findIndex(p=>p.id===cur.id);if(i>=0)projects[i]=cur;else projects.push(cur);$("saved").textContent="Saved";$("saved").dataset.s="";renderProjList()}
 const loadImg=src=>new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=src});
 async function openProject(p){
   cur=p;ls.set("hs-current",p.id);
   for(const o of [FIGS,FIGSIZE,FIGMODE,FIGORIG])for(const k in o)delete o[k];SALT={...(p.salts||{})};
-  for(const id in p.figs||{}){const im=await loadImg(p.figs[id].png);if(im){const c=document.createElement("canvas");c.width=im.width;c.height=im.height;c.getContext("2d").drawImage(im,0,0);c._png=p.figs[id].png;c._v=(p.figs[id].mode||"ink")[0]+(p.figs[id].str??1);FIGS[id]=c}FIGSIZE[id]=p.figs[id].size;FIGMODE[id]={mode:p.figs[id].mode||"ink",str:p.figs[id].str??1};if(p.figs[id].orig)FIGORIG[id]=p.figs[id].orig}
-  txt.value=p.text||"";seed=p.seed||20240611;applySettings({...DEFAULTS,...(p.settings||{})});
+  const unpack=async f=>{const im=await loadImg(f.png);if(!im)return null;const c=document.createElement("canvas");c.width=im.width;c.height=im.height;c.getContext("2d").drawImage(im,0,0);c._png=f.png;c._v=(f.mode||"ink")[0]+(f.str??1);return{im:c,size:f.size,mode:{mode:f.mode||"ink",str:f.str??1},orig:f.orig}};
+  for(const id in p.figs||{}){const f=await unpack(p.figs[id]);if(f)putFig(id,f)}
+  figStash=[];for(const s of p.figStash||[]){const f=await unpack(s);if(f)figStash.push({desc:s.desc,...f})}
+  txt.value=figText=p.text||"";seed=p.seed||20240611;applySettings({...DEFAULTS,...(p.settings||{})});
   $("projName").textContent=p.name;$("saved").textContent="Saved";showNote();refreshFigSlots(true);renderProjList();draw();
 }
 function newProjectObj(name,text,settings){return{id:uid(),name,text,settings:settings||{...DEFAULTS,...(PROFILE?.defaults||{})},seed:(Math.random()*1e9)|0,figs:{},updated:Date.now()}}
@@ -599,6 +602,25 @@ tabs.forEach((t,i)=>{t.addEventListener("click",()=>selectTab(t));t.addEventList
 
 /* ---------- figures panel ---------- */
 let figTarget=null;
+// Images belong to their [[figure: ...]] line, not to its number: when lines are added, removed or moved, images follow.
+// Images whose line was removed wait in figStash (saved with the project) and return if the line comes back.
+let figText="",figStash=[];const STASH_MAX=10;
+const takeFig=id=>({im:FIGS[id],size:FIGSIZE[id],mode:FIGMODE[id],orig:FIGORIG[id]});
+function putFig(id,f){FIGS[id]=f.im;FIGSIZE[id]=f.size??75;FIGMODE[id]=f.mode||{mode:"ink",str:1};if(f.orig)FIGORIG[id]=f.orig}
+function syncFigs(){
+  const was=figText,now=txt.value;if(was===now)return;figText=now;
+  if(!was.includes("[[")&&!now.includes("[["))return;
+  const old=figDescs(was),desc=figDescs(now),map=matchFigs(was,now);
+  if(old.length===desc.length&&map.every((a,b)=>a===b))return;
+  const figs=old.map((_,i)=>FIGS[i]?takeFig(i):null),target=figTarget==null?-1:map.indexOf(figTarget);
+  for(const o of [FIGS,FIGSIZE,FIGMODE,FIGORIG])for(const k in o)delete o[k];
+  map.forEach((a,b)=>{if(a>=0&&figs[a])putFig(b,figs[a])});
+  for(const same of [(x,y)=>x===y,similarDesc])map.forEach((a,b)=>{if(a>=0||FIGS[b])return;
+    const i=figStash.findLastIndex(f=>same(f.desc,desc[b]));if(i>=0)putFig(b,figStash.splice(i,1)[0])});
+  figs.forEach((f,a)=>{if(f&&!map.includes(a))figStash.push({desc:old[a],...f})});
+  figStash=figStash.slice(-STASH_MAX);figTarget=target<0?null:target;
+  refreshFigSlots(true);
+}
 function setFigure(id,file){
   if(!file||!file.type.startsWith("image/"))return;
   const im=new Image();im.onload=()=>{
