@@ -2,12 +2,15 @@
 
 A **profile** makes LazyPen write like one particular student: their handwriting fonts, how they lay
 out a page, the prompt they give an LLM, and their format guide. It is one `.json` file the student
-imports in **LazyPen → Settings → Profile → Import profile**.
+adds in **LazyPen → Settings → Make it yours → Add the file**.
 
 **Inputs:** photos of 2–4 pages the student wrote by hand, and their font files (from
 [FONT.md](FONT.md), or fonts they attach). **Output:** `<name>-lazypen-profile.json`.
 
 ---
+
+**No assignment photos?** Then skip sections 1–4. Pass only the fonts, `--nameblock`, `--ink` and `--headink`
+to `make_profile.py`, and leave out `--layout`, `--prompt` and `--guide`. LazyPen fills in its standard ones.
 
 ## 1. Study the pages
 
@@ -89,8 +92,12 @@ python3 lazypen/tools/make_profile.py --name "Sara Khan" --author "Sara Khan" --
 - Characters a font draws badly (often `x`): `--hand x` — LazyPen draws them with pen strokes.
 - Heading fonts written with a marker: `--font marker FILE --spacing 0.88`.
 
-Check the file is valid JSON and every font entry has `data`. Give the student the `.json` file and
-tell them: **LazyPen → Settings (gear) → Profile → Import profile.** Mention that
+`make_profile.py` checks the result and prints `CHECK` lines for missing letters or a prompt that lost markup rules.
+Fix those and run it again until it says `OK`. Never write the `.json` by hand: the fonts are too long to retype.
+
+Give the student that one `.json` file as a download and tell them: **LazyPen → Settings (gear) → Make it yours →
+Add the file.** LazyPen checks it too. If they come back with a list of problems or wrong letters, fix exactly those
+and give them a complete new file. Mention that
 they can still adjust anything in the **Style** tab or by clicking it on the page, and edit the prompt in the **Prompt** tab.
 
 ## Profile file reference

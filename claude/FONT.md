@@ -2,7 +2,8 @@
 
 You are helping a student turn a photo of their handwriting into font files for **LazyPen**
 (a local tool that writes text in their handwriting). Work through these steps yourself with
-your code tools. Show the student the results; ask them only when a decision is really theirs.
+your code tools. The student is usually **not technical**: never ask them to choose thresholds, formats or
+tools. Choose what works best, and ask only when a decision is really theirs or a photo has to be retaken.
 
 **What you deliver:** one or more `.ttf` fonts made from the student's own letters, a glyph sheet
 image of every font, and a short note of anything that could not be made well.
@@ -66,6 +67,21 @@ Common problems and fixes:
 
 ## 4. Label each set
 
+Students who used LazyPen's guided setup copied these rows, in this order, once per set. Use the order to
+label, but check it against the contact sheet: people skip characters and break rows differently.
+
+```text
+A B C D E F G H I
+J K L M N O P Q R
+S T U V W X Y Z
+a b c d e f g h i
+j k l m n o p q r
+s t u v w x y z
+0 1 2 3 4 5 6 7 8 9
+! ? . , : ; ( ) [ ]
+" ' - + = / % &
+```
+
 Write one labels file per set: `{"<id>": "<character>", ...}`, `""` for pieces to skip.
 Map ids carefully by reading the contact sheet row by row — an off-by-one after a skipped
 fragment shifts every later letter (check this explicitly).
@@ -108,4 +124,5 @@ Give the student:
 2. one sentence on anything missing or weak (e.g. "the full stop was too small to capture; LazyPen will draw it"),
 3. the spacing value for the profile: fonts from draw-your-font need **`spacing 0.88`**.
 
-If the student is continuing with their profile, go straight on to [PROFILE.md](PROFILE.md) in the same chat.
+If the student asked for a profile (the guided setup always does), don't stop here: show the glyph sheets and go
+straight on to [PROFILE.md](PROFILE.md). What they need in the end is **one** `…-lazypen-profile.json` file.

@@ -1,7 +1,7 @@
 import{useApp}from"../../app/store.js";
 import{ROLES,mainFonts,editProfile,exportProfile,importProfile,resetProfile}from"../../app/profile.js";
 import{Icon,Spacer,FileButton}from"../bits.jsx";
-export const ImportButton=({id})=><FileButton className="btn sm main" id={id} accept=".json,application/json" onFiles={f=>importProfile(f[0])}><Icon name="file-up"/>Import profile</FileButton>;
+export const ImportButton=({id})=><FileButton className="btn sm main" id={id} accept=".json,.zip,application/json" onFiles={f=>importProfile(f[0])}><Icon name="file-up"/>Import profile</FileButton>;
 export default function Profile(){
   const p=useApp(s=>s.profile),n=ROLES.reduce((n,r)=>n+mainFonts(p,r).length,0);
   return <>

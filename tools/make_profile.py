@@ -21,7 +21,8 @@ Usage (each font option applies to the --font just before it):
   --guide FILE       format guide (blocks starting with '## Title')
   --nameblock TEXT   default name block, lines separated by \\n
   --hand CHARS       characters LazyPen should always draw with pen strokes
-  --ink black|blue   default body ink        --headink blue|black|green|red
+  --ink INK          default body ink        --headink INK
+                     (black, blue, red, green, purple, brown, pencil or #rrggbb)
 """
 import base64, json, sys
 
@@ -55,9 +56,9 @@ while i < len(args):
     elif a == "--name": prof["name"] = nxt()
     elif a == "--author": prof["author"] = nxt()
     elif a == "--out": out = nxt()
-    elif a == "--layout": prof["layout"] = json.load(open(nxt()))
-    elif a == "--prompt": prof["prompt"] = open(nxt()).read().strip() + "\n\n"
-    elif a == "--guide": prof["guide"] = open(nxt()).read()
+    elif a == "--layout": prof["layout"] = json.load(open(nxt(), encoding="utf-8"))
+    elif a == "--prompt": prof["prompt"] = open(nxt(), encoding="utf-8").read().strip() + "\n\n"
+    elif a == "--guide": prof["guide"] = open(nxt(), encoding="utf-8").read()
     elif a == "--nameblock": prof["defaults"]["nameblock"] = nxt().replace("\\n", "\n")
     elif a == "--hand": prof["handDrawn"] = nxt()
     elif a == "--ink": prof["defaults"]["bodyInk"] = nxt()
@@ -70,5 +71,28 @@ for role in ("body", "marker"):
     main = [f for f in prof["fonts"] if f["role"] == role and not f.get("only")]
     if len(main) > 3: sys.exit(f"LazyPen keeps up to 3 {role} fonts (fonts with --only don't count)")
     if len(main) > 1: prof.setdefault("use", {})[role] = {"all": True}
-json.dump(prof, open(out, "w"), ensure_ascii=False, indent=1)
+json.dump(prof, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(f"wrote {out}: {len(prof['fonts'])} font(s), layout keys: {list(prof['layout'])}")
+
+# ---- check the result, so problems are found here and not by the student ----
+problems = []
+pens = [f for f in prof["fonts"] if f["role"] == "body"]
+if not [f for f in pens if not f.get("only")]:
+    problems.append("no pen font (--font body)")
+else:
+    try:
+        import io
+        from fontTools.ttLib import TTFont
+        need = set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789")
+        have = set()
+        for f in pens:
+            chars = {chr(c) for c in TTFont(io.BytesIO(base64.b64decode(f["data"]))).getBestCmap()}
+            if f.get("only"): chars &= set(f["only"])
+            have |= chars - set(f.get("exclude", ""))
+        if need - have: problems.append("missing characters: " + " ".join(sorted(need - have)))
+    except ImportError:
+        print("(install fonttools to check for missing letters)")
+if prof.get("prompt") and not all(k in prof["prompt"] for k in ("TITLE:", "##", "[[")):
+    problems.append("the prompt lost LazyPen markup rules; start from claude/prompt-template.md")
+for p in problems: print("CHECK:", p)
+if not problems: print("OK")

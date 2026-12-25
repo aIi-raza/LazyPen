@@ -9,6 +9,7 @@ import{LLM_PROMPT,DEFAULT_GUIDE}from"./texts.js";
 import{draw,clearCache}from"./preview.js";
 import{setSetting}from"./projects.js";
 import{saveFile}from"./files.js";
+import{readProfileFiles}from"./profilefile.js";
 
 export const MAXF=3,ROLES=["body","marker"];
 const DEFAULT_PROFILE={lazypen:1,name:"LazyPen default",author:"",layout:{},defaults:{nameblock:"Your Name\nClass - Section\nRoll No."},handDrawn:"",fonts:[],prompt:LLM_PROMPT,guide:DEFAULT_GUIDE};
@@ -75,14 +76,26 @@ export function editProfile(patch,redraw=false){
     if(needDraw){needDraw=false;setLayout(p.layout);setForceHand(p.handDrawn);clearCache();draw()}
     await DB.kset("profile",p)},300);
 }
+// A profile file on top of the standard one (or, for loose fonts, on top of the current one)
+export function mergeProfile(d,fontsOnly){
+  const base=fontsOnly?structuredClone(get().profile):freshProfile(),fonts=fontsOnly?[...d.fonts,...base.fonts.filter(f=>roleOf(f)==="marker"&&!d.fonts.some(n=>roleOf(n)==="marker"))]:d.fonts;
+  const p={...base,...d,fonts,layout:d.layout||base.layout||{},defaults:{...base.defaults,...d.defaults},styles:keepStyles(d.styles)};
+  if(fontsOnly&&p.name==="LazyPen default")p.name="My handwriting";return p;
+}
 export async function importProfile(file){
   if(!file)return;
-  try{const d=JSON.parse(await file.text());if(!validProfile(d))throw new Error("not a profile");
-    const base=freshProfile(),p={...base,...d,layout:d.layout||{},defaults:{...base.defaults,...(d.defaults||{})},styles:keepStyles(d.styles)};
-    await applyProfile(p);
+  try{const{profile,fontsOnly,notes}=await readProfileFiles([file]);
+    if(!profile){say(notes.find(n=>n.level==="bad").text);return}
+    const p=mergeProfile(profile,fontsOnly);await applyProfile(p);
     const nb=get().settings.nameblock;if(p.defaults.nameblock&&(!nb||/^Your Name/.test(nb)))setSetting("nameblock",p.defaults.nameblock);
     say(`Profile “${p.name||"imported"}” is active.`);
   }catch(e){console.error(e);say("That file isn't a LazyPen profile.")}
+}
+// Change settings of the loaded fonts; patch(font) returns the change or null
+let fontTimer;
+export function updateFonts(patch){
+  const p=get().profile;set({profile:{...p,fonts:p.fonts.map(f=>{const c=patch(f);return c?{...f,...c}:f})}});
+  clearTimeout(fontTimer);fontTimer=setTimeout(()=>applyProfile(get().profile),200);
 }
 export async function exportProfile(){
   const p=get().profile,nm=(p.name||"my").replace(/[^\w\s-]/g,"").trim().replace(/\s+/g,"-").toLowerCase()||"my";

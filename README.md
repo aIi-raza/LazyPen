@@ -54,6 +54,7 @@ Full list in the app's **Format guide** tab.
 ## Features
 
 - Your own fonts: several pen sets used at random per letter, a marker set for headings
+- Guided setup for your own handwriting: checks your photo and the finished file, and tells you what to do if something is wrong
 - Click anything on the page to format it: pen or marker, colour, thickness, size, underline — for all similar items or only that one
 - Ready-made styles, and your own saved ones
 - Profiles: layout, fonts, LLM prompt and format guide in one importable file
